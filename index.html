@@ -1,0 +1,1853 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#F3EEE6">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="Clair Horizon">
+  <link rel="manifest" href="manifest.json">
+  <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+  <title>Clair Horizon</title>
+  <style>
+    :root{
+      --paper:#F3EEE6;
+      --paper-2:#FBF8F3;
+      --ink:#162A3A;
+      --muted:#6E706E;
+      --copper:#B97858;
+      --copper-soft:#D8B39F;
+      --line:rgba(22,42,58,.12);
+      --shadow:0 18px 50px rgba(32,38,42,.12);
+      --radius:28px;
+      --safe-bottom:max(18px, env(safe-area-inset-bottom));
+    }
+    *{box-sizing:border-box}
+    html{background:var(--paper)}
+    body{
+      margin:0;
+      min-height:100vh;
+      color:var(--ink);
+      background:
+        radial-gradient(circle at 88% 8%, rgba(185,120,88,.11), transparent 28%),
+        radial-gradient(circle at 10% 52%, rgba(22,42,58,.06), transparent 30%),
+        var(--paper);
+      font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",sans-serif;
+      -webkit-font-smoothing:antialiased;
+    }
+    button,input,select,textarea{font:inherit}
+    button{color:inherit}
+    .app{
+      max-width:560px;
+      margin:0 auto;
+      min-height:100vh;
+      padding:calc(18px + env(safe-area-inset-top)) 18px calc(112px + var(--safe-bottom));
+      position:relative;
+    }
+    .topbar{
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      margin-bottom:18px;
+    }
+    .brand-wrap{display:flex;align-items:center;gap:11px}
+    .mark{width:38px;height:38px;display:grid;place-items:center}
+    .brand{
+      margin:0;
+      font-family:Georgia,"Times New Roman",serif;
+      font-size:30px;
+      font-weight:500;
+      letter-spacing:-.6px;
+    }
+    .icon-btn{
+      width:44px;height:44px;border-radius:50%;border:1px solid var(--line);
+      background:rgba(251,248,243,.75);display:grid;place-items:center;
+      box-shadow:0 8px 20px rgba(30,36,40,.06);
+      cursor:pointer;
+    }
+    .icon-btn:active,.btn:active,.mini-choice:active,.nav-btn:active{transform:scale(.98)}
+    .page{display:none;animation:fade .32s ease}
+    .page.active{display:block}
+    @keyframes fade{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+    .eyebrow{
+      text-transform:uppercase;letter-spacing:.16em;font-size:11px;color:var(--copper);font-weight:700;
+    }
+    .intro{
+      margin:5px 0 18px;
+      font-family:Georgia,"Times New Roman",serif;
+      font-size:30px;line-height:1.08;font-weight:500;letter-spacing:-.5px;
+      max-width:430px;
+    }
+    .subtle{color:var(--muted);line-height:1.55}
+    .hero{
+      min-height:360px;
+      border-radius:34px;
+      overflow:hidden;
+      position:relative;
+      padding:28px;
+      display:flex;
+      flex-direction:column;
+      justify-content:flex-end;
+      background:
+        linear-gradient(180deg,rgba(10,20,28,.02),rgba(10,20,28,.66)),
+        url("assets/horizon.jpg") center/cover no-repeat,
+        linear-gradient(160deg,#AFC2CC,#E3B98E 55%,#6E8190);
+      box-shadow:var(--shadow);
+      margin-bottom:18px;
+    }
+    .hero:after{
+      content:"";position:absolute;inset:0;border:1px solid rgba(255,255,255,.28);border-radius:34px;pointer-events:none;
+    }
+    .hero h2{
+      position:relative;z-index:1;color:white;
+      font-family:Georgia,"Times New Roman",serif;
+      font-size:39px;line-height:1.02;font-weight:500;
+      margin:0 0 12px;max-width:290px;
+      text-shadow:0 2px 18px rgba(0,0,0,.2);
+    }
+    .hero p{position:relative;z-index:1;color:rgba(255,255,255,.88);margin:0 0 20px;line-height:1.45}
+    .btn{
+      border:0;border-radius:18px;padding:15px 18px;cursor:pointer;
+      transition:.18s ease;display:flex;align-items:center;justify-content:center;gap:9px;
+      font-weight:700;text-decoration:none;
+    }
+    .btn-primary{background:var(--ink);color:white;box-shadow:0 10px 25px rgba(22,42,58,.2)}
+    .btn-light{background:rgba(255,255,255,.88);color:var(--ink);backdrop-filter:blur(12px)}
+    .btn-outline{background:transparent;border:1px solid var(--line)}
+    .btn-copper{background:var(--copper);color:white}
+    .hero .btn{align-self:flex-start;padding-inline:20px}
+    .choices{
+      display:grid;grid-template-columns:repeat(4,1fr);gap:9px;margin:10px 0 24px;
+    }
+    .mini-choice{
+      border:1px solid var(--line);background:rgba(251,248,243,.76);
+      min-height:86px;border-radius:21px;padding:12px 7px;cursor:pointer;
+      display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;
+      text-align:center;font-size:12px;line-height:1.15;box-shadow:0 8px 24px rgba(35,40,43,.05);
+    }
+    .mini-choice svg{width:22px;height:22px;color:var(--copper)}
+    .section-head{
+      display:flex;align-items:end;justify-content:space-between;gap:16px;margin:24px 1px 13px;
+    }
+    .section-head h3{
+      margin:0;font-family:Georgia,"Times New Roman",serif;font-size:25px;font-weight:500;
+    }
+    .link-btn{border:0;background:none;color:var(--copper);font-weight:700;cursor:pointer;padding:6px}
+    .feature-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+    .feature-card{
+      min-height:165px;border-radius:25px;padding:19px;position:relative;overflow:hidden;
+      display:flex;flex-direction:column;justify-content:flex-end;cursor:pointer;
+      color:white;box-shadow:0 12px 32px rgba(30,36,40,.11);border:0;text-align:left;
+      background:linear-gradient(180deg,transparent,rgba(14,28,38,.68)),url("assets/dinan.jpg") center/cover;
+    }
+    .feature-card:nth-child(2){
+      background:linear-gradient(180deg,rgba(255,255,255,.05),rgba(22,42,58,.62)),url("assets/saint-malo.jpg") center/cover;
+    }
+    .feature-card strong{font-family:Georgia,"Times New Roman",serif;font-size:22px;font-weight:500}
+    .feature-card span{font-size:12px;margin-top:7px;opacity:.88}
+    .add-fab{
+      position:fixed;right:max(24px,calc((100vw - 560px)/2 + 24px));bottom:calc(84px + var(--safe-bottom));
+      width:62px;height:62px;border-radius:50%;border:0;background:linear-gradient(145deg,#CE9577,#A96748);
+      color:white;font-size:31px;font-weight:200;box-shadow:0 14px 34px rgba(117,70,48,.3);
+      cursor:pointer;z-index:30;
+    }
+    .bottom-nav{
+      position:fixed;z-index:25;left:50%;transform:translateX(-50%);
+      bottom:0;width:min(100%,560px);
+      display:grid;grid-template-columns:repeat(3,1fr);
+      padding:10px 18px calc(8px + var(--safe-bottom));
+      background:rgba(246,241,234,.91);backdrop-filter:blur(22px);
+      border-top:1px solid rgba(22,42,58,.09);
+    }
+    .nav-btn{
+      border:0;background:none;display:flex;flex-direction:column;align-items:center;gap:4px;
+      font-size:11px;color:#787C7C;cursor:pointer;padding:6px;
+    }
+    .nav-btn svg{width:22px;height:22px}
+    .nav-btn.active{color:var(--copper);font-weight:700}
+    .toolbar{
+      background:rgba(251,248,243,.7);border:1px solid var(--line);border-radius:22px;
+      padding:10px;display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 16px;
+    }
+    .search{
+      flex:1 1 220px;border:0;background:transparent;outline:none;padding:10px 8px;color:var(--ink);min-width:0;
+    }
+    select{
+      border:0;background:var(--paper-2);border-radius:14px;padding:10px;color:var(--ink);max-width:140px;
+    }
+    .idea-list{display:grid;gap:13px}
+    .idea-card{
+      border-radius:25px;background:rgba(251,248,243,.86);border:1px solid rgba(22,42,58,.09);
+      padding:18px;box-shadow:0 9px 28px rgba(31,37,40,.055);cursor:pointer;
+    }
+    .idea-top{display:flex;justify-content:space-between;gap:13px;align-items:flex-start}
+    .idea-card h4{
+      margin:3px 0 7px;font-family:Georgia,"Times New Roman",serif;font-size:23px;font-weight:500;line-height:1.12;
+    }
+    .idea-card p{margin:0;color:var(--muted);font-size:14px;line-height:1.45}
+    .pill{
+      display:inline-flex;align-items:center;border:1px solid rgba(185,120,88,.24);
+      color:var(--copper);background:rgba(185,120,88,.06);border-radius:999px;padding:6px 9px;
+      font-size:10px;text-transform:uppercase;letter-spacing:.09em;font-weight:800;white-space:nowrap;
+    }
+    .meta{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+    .meta span{font-size:12px;color:#626766;background:#F1ECE5;border-radius:999px;padding:7px 10px}
+    .empty{
+      text-align:center;padding:46px 22px;background:rgba(251,248,243,.62);border:1px dashed var(--line);
+      border-radius:26px;color:var(--muted);line-height:1.5;
+    }
+    .memory-card{
+      display:grid;grid-template-columns:96px 1fr;gap:16px;align-items:center;
+      background:rgba(251,248,243,.8);border:1px solid var(--line);border-radius:24px;padding:13px;
+      margin-bottom:13px;
+    }
+    .memory-photo{
+      height:96px;border-radius:17px;background:
+      linear-gradient(180deg,transparent,rgba(22,42,58,.36)),url("assets/saint-malo.jpg") center/cover;
+    }
+    .memory-card h4{font-family:Georgia,"Times New Roman",serif;margin:0 0 6px;font-size:20px;font-weight:500}
+    .memory-card p{margin:0;color:var(--muted);font-size:13px;line-height:1.4}
+    .modal{
+      position:fixed;inset:0;z-index:60;background:rgba(14,26,34,.42);backdrop-filter:blur(8px);
+      display:none;align-items:flex-end;justify-content:center;padding:0;
+    }
+    .modal.open{display:flex}
+    .sheet{
+      width:min(100%,560px);max-height:92vh;overflow:auto;background:var(--paper-2);
+      border-radius:32px 32px 0 0;padding:18px 20px calc(26px + var(--safe-bottom));
+      box-shadow:0 -22px 70px rgba(10,17,22,.22);
+      animation:rise .28s ease;
+    }
+    @keyframes rise{from{transform:translateY(35px);opacity:.65}to{transform:none;opacity:1}}
+    .sheet-handle{width:52px;height:5px;background:#D2CEC7;border-radius:999px;margin:0 auto 17px}
+    .sheet-head{display:flex;align-items:center;justify-content:space-between;gap:12px}
+    .sheet h2{
+      font-family:Georgia,"Times New Roman",serif;font-size:30px;font-weight:500;margin:5px 0 7px;line-height:1.08;
+    }
+    .sheet .close{border:0;background:#EEE8E0;width:42px;height:42px;border-radius:50%;font-size:23px;cursor:pointer}
+    .form-grid{display:grid;gap:13px;margin-top:18px}
+    .field label{display:block;font-size:12px;font-weight:800;letter-spacing:.04em;margin:0 0 7px;color:#5E6464}
+    .field input,.field textarea,.field select{
+      width:100%;border:1px solid var(--line);background:white;border-radius:17px;padding:14px 15px;color:var(--ink);outline:none;
+    }
+    .field textarea{min-height:88px;resize:vertical}
+    .two{display:grid;grid-template-columns:1fr 1fr;gap:11px}
+    .actions{display:grid;gap:10px;margin-top:20px}
+    .detail-image{
+      height:245px;border-radius:26px;background:
+      linear-gradient(180deg,transparent,rgba(12,24,32,.46)),url("assets/dinan.jpg") center/cover;
+      margin:4px 0 18px;position:relative;overflow:hidden;
+    }
+    .detail-image .pill{position:absolute;left:18px;bottom:18px;color:white;border-color:rgba(255,255,255,.38);background:rgba(18,30,38,.25);backdrop-filter:blur(10px)}
+    .quote{
+      border-left:2px solid var(--copper);padding-left:15px;color:#606665;line-height:1.55;margin:17px 0;
+    }
+    .info-list{margin-top:15px;border-top:1px solid var(--line)}
+    .info-row{display:flex;justify-content:space-between;gap:16px;padding:13px 2px;border-bottom:1px solid var(--line);font-size:14px}
+    .info-row span:last-child{color:var(--muted);text-align:right}
+    .plan-card{
+      background:#F2EDE6;border-radius:25px;padding:17px;margin-top:18px;border:1px solid var(--line)
+    }
+    .plan-item{display:grid;grid-template-columns:42px 1fr;gap:12px;align-items:center;padding:9px 0}
+    .plan-num{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;background:white;color:var(--copper);font-weight:800}
+    .vision{
+      width:100%;border-radius:22px;display:block;box-shadow:var(--shadow);margin-top:16px;
+    }
+    .toast{
+      position:fixed;left:50%;transform:translateX(-50%);bottom:calc(98px + var(--safe-bottom));
+      background:var(--ink);color:white;padding:12px 17px;border-radius:999px;z-index:90;
+      box-shadow:0 10px 30px rgba(0,0,0,.22);opacity:0;pointer-events:none;transition:.25s;
+      max-width:88%;text-align:center;font-size:13px;
+    }
+    .toast.show{opacity:1;transform:translateX(-50%) translateY(-6px)}
+    .summary-strip{
+      display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin:0 0 18px;
+    }
+    .summary-item{
+      background:rgba(251,248,243,.68);border:1px solid var(--line);border-radius:19px;
+      padding:12px 8px;text-align:center;box-shadow:0 8px 22px rgba(31,37,40,.04);
+    }
+    .summary-item strong{display:block;font-family:Georgia,"Times New Roman",serif;font-size:23px;font-weight:500}
+    .summary-item span{font-size:10px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted)}
+    .hidden{display:none!important}
+    .planned-line{
+      display:inline-flex;align-items:center;gap:7px;margin-top:10px;color:var(--copper);font-size:12px;font-weight:700;
+    }
+    .settings-grid{display:grid;gap:11px;margin-top:18px}
+    .settings-card{
+      background:#F2EDE6;border:1px solid var(--line);border-radius:23px;padding:17px;
+    }
+    .settings-card h3{font-family:Georgia,"Times New Roman",serif;font-size:21px;font-weight:500;margin:0 0 6px}
+    .settings-card p{color:var(--muted);font-size:13px;line-height:1.5;margin:0 0 14px}
+    .settings-actions{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+    .danger{color:#8E4D43;border-color:rgba(142,77,67,.22)}
+    .file-input{display:none}
+    .version{text-align:center;color:#989894;font-size:11px;margin-top:20px}
+
+    /* V1.2 stabilisée — direction éditoriale premium */
+    .topbar{margin-bottom:24px}
+    .brand{font-size:31px;letter-spacing:-.75px}
+    .app:before{
+      content:"";position:fixed;z-index:-1;inset:0;pointer-events:none;
+      background:linear-gradient(135deg,rgba(255,255,255,.2),transparent 48%),
+      radial-gradient(circle at 92% 18%,rgba(185,120,88,.09),transparent 25%);
+    }
+    .day-ribbon{
+      display:flex;align-items:center;gap:10px;margin:-5px 0 17px;padding:0 2px;
+      color:var(--muted);font-size:12px;letter-spacing:.015em;
+    }
+    .day-ribbon span:first-child{color:var(--ink);font-weight:750}
+    .day-dot{width:4px;height:4px;border-radius:50%;background:var(--copper)}
+    .hero{min-height:405px;border-radius:38px;padding:30px;margin-bottom:20px;background-position:center}
+    .hero:before{
+      content:"";position:absolute;inset:0;background:
+      radial-gradient(circle at 65% 28%,rgba(255,219,175,.22),transparent 26%),
+      linear-gradient(180deg,rgba(12,24,32,0),rgba(12,24,32,.72));
+    }
+    .hero h2,.hero p,.hero .btn{z-index:2}
+    .hero h2{font-size:42px;max-width:320px;letter-spacing:-.8px}
+    .hero p{max-width:315px}
+    .hero .btn{border-radius:999px;padding:14px 21px}
+    .choices{gap:10px;margin:12px 0 30px}
+    .mini-choice{background:rgba(251,248,243,.86);border-radius:22px;box-shadow:0 11px 28px rgba(30,36,40,.055)}
+    .section-head{margin-top:30px}
+    .section-head h3{font-size:27px;letter-spacing:-.35px}
+    .editorial-rail{
+      display:flex;overflow-x:auto;gap:13px;margin:0 -18px;padding:2px 18px 14px;
+      scroll-snap-type:x mandatory;scrollbar-width:none;
+    }
+    .editorial-rail::-webkit-scrollbar{display:none}
+    .editorial-rail .idea-card{flex:0 0 min(82vw,390px);scroll-snap-align:start}
+    .idea-card{
+      padding:0;overflow:hidden;border-radius:28px;background:rgba(251,248,243,.92);
+      box-shadow:0 14px 38px rgba(31,37,40,.075);transition:transform .18s ease,box-shadow .18s ease;
+    }
+    .idea-card:active{transform:scale(.992);box-shadow:0 8px 24px rgba(31,37,40,.07)}
+    .idea-visual{
+      height:155px;background-image:linear-gradient(180deg,rgba(13,25,33,.03),rgba(13,25,33,.44)),var(--idea-image);
+      background-size:cover;background-position:var(--idea-position,center);position:relative;
+    }
+    .idea-visual:after{content:"";position:absolute;inset:0;border-bottom:1px solid rgba(255,255,255,.18)}
+    .idea-visual .pill{
+      position:absolute;left:15px;top:15px;z-index:1;color:white;background:rgba(19,34,44,.25);
+      border-color:rgba(255,255,255,.38);backdrop-filter:blur(12px);
+    }
+    .idea-visual .status-mark{
+      position:absolute;right:15px;top:15px;z-index:1;width:34px;height:34px;border-radius:50%;
+      display:grid;place-items:center;color:white;background:rgba(19,34,44,.25);backdrop-filter:blur(12px);
+      border:1px solid rgba(255,255,255,.32);font-size:15px;
+    }
+    .idea-content{padding:18px 18px 19px}
+    .idea-top{display:block}
+    .idea-card h4{font-size:24px;margin:0 0 8px;letter-spacing:-.25px}
+    .idea-card p{font-size:13.5px;min-height:38px}
+    .planned-line{margin-top:11px}
+    #ideasList .idea-card{display:grid;grid-template-columns:132px 1fr;min-height:154px}
+    #ideasList .idea-visual{height:100%;min-height:154px}
+    #ideasList .idea-content{padding:17px}
+    #ideasList .idea-card h4{font-size:22px}
+    #ideasList .idea-card p{min-height:auto}
+    #ideasList .meta{margin-top:11px}
+    .memory-card{
+      grid-template-columns:116px 1fr;padding:0;overflow:hidden;border-radius:28px;
+      box-shadow:0 13px 34px rgba(31,37,40,.065);background:rgba(251,248,243,.9);
+    }
+    .memory-photo{height:142px;border-radius:0;background-image:linear-gradient(180deg,transparent,rgba(22,42,58,.35)),var(--memory-image);background-size:cover;background-position:center}
+    .memory-card>div:last-child{padding:15px 16px 15px 0}
+    .feature-card{min-height:190px;border-radius:29px;padding:21px;box-shadow:0 15px 38px rgba(30,36,40,.12)}
+    .feature-card strong{font-size:24px;line-height:1.08}
+    .bottom-nav{background:rgba(246,241,234,.88);border-top-color:rgba(22,42,58,.07)}
+    .add-fab{width:64px;height:64px;box-shadow:0 16px 38px rgba(117,70,48,.34)}
+    .sheet{border-radius:36px 36px 0 0;background:#FCF9F5}
+    .detail-image{height:305px;border-radius:30px;background-image:linear-gradient(180deg,rgba(12,24,32,.02),rgba(12,24,32,.48)),var(--detail-image);background-position:var(--detail-position,center);background-size:cover}
+    .detail-image:after{content:"";position:absolute;inset:0;border:1px solid rgba(255,255,255,.24);border-radius:30px}
+    .detail-actions{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:20px}
+    .detail-actions .btn:first-child{grid-column:1/-1}
+    .detail-actions .btn{border-radius:18px}
+    .experience-line{font-family:Georgia,"Times New Roman",serif;font-size:19px;line-height:1.4;color:var(--ink);margin:14px 0 3px}
+    .premium-note{font-size:12px;color:var(--muted);margin-top:8px}
+
+    /* V1.3 — enrichissement personnel et ouverture maîtrisée */
+    .feature-card.wide{grid-column:1/-1;min-height:155px;background:
+      linear-gradient(90deg,rgba(18,33,43,.76),rgba(18,33,43,.28)),url("assets/horizon.jpg") center 46%/cover}
+    .feature-card.wide strong{max-width:260px}
+    .photo-picker{display:grid;grid-template-columns:92px 1fr;gap:13px;align-items:center;padding:11px;border:1px solid var(--line);background:white;border-radius:20px}
+    .photo-preview{width:92px;height:78px;border-radius:15px;background:#EEE8E0 center/cover no-repeat;display:grid;place-items:center;color:var(--muted);font-size:11px;text-align:center;overflow:hidden}
+    .photo-picker-actions{display:grid;gap:8px}
+    .photo-picker-actions .btn{padding:11px 13px;font-size:13px}
+    .memory-meta{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+    .memory-meta span{font-size:11px;color:var(--muted)}
+    .choice-pills{display:flex;gap:8px;flex-wrap:wrap;margin-top:9px}
+    .choice-pill{border:1px solid var(--line);background:white;border-radius:999px;padding:9px 12px;font-size:12px;cursor:pointer}
+    .choice-pill.active{background:var(--ink);color:white;border-color:var(--ink)}
+    .connected-badge{display:inline-flex;align-items:center;gap:6px;color:var(--copper);font-size:12px;font-weight:750;margin-top:10px}
+    .settings-card .field{margin-top:11px}
+    .settings-card .field input{background:white}
+    .small-note{font-size:11px;color:var(--muted);line-height:1.45;margin-top:8px}
+    .discover-list{display:grid;gap:9px;margin-top:15px}
+    .discover-item{display:flex;align-items:center;gap:11px;padding:12px;background:white;border:1px solid var(--line);border-radius:17px}
+    .discover-item span:first-child{font-size:20px}
+    .discover-item strong{font-size:14px}
+    .discover-item small{display:block;color:var(--muted);margin-top:2px}
+
+    /* V1.4 — le présent, sans pression */
+    .today-panel{
+      margin:0 0 20px;padding:20px;border-radius:29px;background:linear-gradient(145deg,rgba(251,248,243,.96),rgba(239,231,221,.84));
+      border:1px solid rgba(22,42,58,.09);box-shadow:0 15px 40px rgba(31,37,40,.075);overflow:hidden;position:relative;
+    }
+    .today-panel:after{content:"";position:absolute;right:-44px;top:-58px;width:150px;height:150px;border-radius:50%;background:rgba(185,120,88,.09);pointer-events:none}
+    .today-panel-head{display:flex;align-items:flex-start;justify-content:space-between;gap:14px;margin-bottom:13px;position:relative;z-index:1}
+    .today-panel h3{font-family:Georgia,"Times New Roman",serif;font-size:25px;line-height:1.08;font-weight:500;margin:3px 0 0;letter-spacing:-.3px}
+    .today-count{min-width:34px;height:34px;padding:0 10px;border-radius:999px;display:grid;place-items:center;background:var(--ink);color:white;font-size:12px;font-weight:800}
+    .today-stack{display:grid;gap:10px;position:relative;z-index:1}
+    .today-moment{display:grid;grid-template-columns:62px 1fr 30px;align-items:center;gap:12px;padding:13px;border:1px solid var(--line);background:white;border-radius:20px;cursor:pointer;text-align:left;width:100%}
+    .today-time{font-family:Georgia,"Times New Roman",serif;font-size:19px;color:var(--copper);font-weight:500;text-align:center}
+    .today-time small{display:block;font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",sans-serif;font-size:9px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);margin-top:3px}
+    .today-moment strong{display:block;font-size:14px;line-height:1.25;margin-bottom:3px}
+    .today-moment span{display:block;color:var(--muted);font-size:11px;line-height:1.35}
+    .today-arrow{font-size:22px;color:var(--copper);font-weight:300}
+    .today-open{display:grid;grid-template-columns:1fr auto;align-items:center;gap:14px;padding:13px 14px;border:1px solid var(--line);background:white;border-radius:20px}
+    .today-open strong{display:block;font-family:Georgia,"Times New Roman",serif;font-size:18px;font-weight:500;margin-bottom:4px}
+    .today-open span{display:block;color:var(--muted);font-size:12px;line-height:1.4}
+    .today-open .btn{padding:11px 14px;font-size:12px;border-radius:999px;white-space:nowrap}
+    .rechoose-line{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:11px;padding-top:11px;border-top:1px solid var(--line);font-size:11px;color:var(--muted);position:relative;z-index:1}
+    .rechoose-line button{border:0;background:none;color:var(--copper);font-weight:750;padding:5px;cursor:pointer}
+    .calendar-choice{background:#F2EDE6;border:1px solid var(--line);border-radius:20px;padding:14px;margin-top:3px}
+    .calendar-choice .small-note{margin-top:6px}
+    .detail-actions .btn.full{grid-column:1/-1}
+    .share-note{display:flex;align-items:center;gap:8px;color:var(--muted);font-size:11px;margin-top:9px}
+
+
+    /* V1.5 — édition finale stabilisée */
+    input,select,textarea{font-size:16px}
+    :focus-visible{outline:3px solid rgba(185,120,88,.32);outline-offset:3px}
+    .final-badge{display:inline-flex;align-items:center;gap:7px;margin-top:8px;padding:7px 10px;border-radius:999px;background:rgba(185,120,88,.09);color:var(--copper);font-size:11px;font-weight:800;letter-spacing:.03em}
+    .final-badge:before{content:"✓";width:18px;height:18px;border-radius:50%;display:grid;place-items:center;background:var(--copper);color:white;font-size:11px}
+    .backup-health{display:grid;gap:10px;margin:14px 0 16px;padding:14px;border-radius:20px;background:#F2EDE6;border:1px solid var(--line)}
+    .health-row{display:flex;align-items:flex-start;justify-content:space-between;gap:14px}
+    .health-row span{font-size:12px;color:var(--muted)}
+    .health-row strong{font-size:13px;text-align:right;line-height:1.35}
+    .health-status{display:inline-flex;align-items:center;gap:7px}
+    .health-dot{width:9px;height:9px;border-radius:50%;background:#B97858;box-shadow:0 0 0 4px rgba(185,120,88,.12)}
+    .health-dot.ok{background:#6F8A79;box-shadow:0 0 0 4px rgba(111,138,121,.12)}
+    .storage-track{height:7px;border-radius:999px;background:rgba(22,42,58,.09);overflow:hidden;margin-top:3px}
+    .storage-fill{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--copper-soft),var(--copper));border-radius:inherit;transition:width .25s ease}
+    .backup-note{font-size:11px;color:var(--muted);line-height:1.45;margin-top:8px}
+    .empty .btn{display:inline-flex;margin-top:15px;padding:11px 15px;font-size:13px}
+    .version-card{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:13px 14px;border-radius:18px;background:rgba(255,255,255,.72);border:1px solid var(--line);margin-top:12px}
+    .version-card strong{font-family:Georgia,"Times New Roman",serif;font-size:18px;font-weight:500}
+    .version-card span{font-size:11px;color:var(--muted);text-align:right}
+    .toast-action{border:0;background:rgba(255,255,255,.16);color:white;border-radius:999px;padding:7px 10px;font-weight:800;margin-left:9px;cursor:pointer}
+    @media (prefers-reduced-motion:reduce){*,*:before,*:after{animation-duration:.001ms!important;animation-iteration-count:1!important;scroll-behavior:auto!important;transition-duration:.001ms!important}}
+
+    @media (max-width:380px){
+      .intro{font-size:27px}.hero{min-height:330px;padding:23px}.hero h2{font-size:34px}
+      .choices{grid-template-columns:repeat(2,1fr)}.mini-choice{min-height:74px}
+      .two{grid-template-columns:1fr}.feature-grid{grid-template-columns:1fr}.feature-card{min-height:145px}
+    }
+  </style>
+</head>
+<body>
+<div class="app">
+  <header class="topbar">
+    <div class="brand-wrap">
+      <div class="mark" aria-hidden="true">
+        <svg viewBox="0 0 48 48" fill="none">
+          <path d="M13 22a11 11 0 0 1 22 0" stroke="#B97858" stroke-width="2"/>
+          <path d="M7 25h34M11 31h26M16 37h16" stroke="#B97858" stroke-width="2" stroke-linecap="round"/>
+        </svg>
+      </div>
+      <h1 class="brand">Clair Horizon</h1>
+    </div>
+    <button class="icon-btn" id="settingsBtn" aria-label="Réglages et sauvegarde">
+      <svg viewBox="0 0 24 24" width="21" fill="none" stroke="currentColor" stroke-width="1.7">
+        <circle cx="5" cy="12" r="1.25" fill="currentColor" stroke="none"/>
+        <circle cx="12" cy="12" r="1.25" fill="currentColor" stroke="none"/>
+        <circle cx="19" cy="12" r="1.25" fill="currentColor" stroke="none"/>
+      </svg>
+    </button>
+  </header>
+
+  <main>
+    <section class="page active" id="homePage">
+      <div class="eyebrow">L’art de créer des moments qui restent</div>
+      <h2 class="intro">Quelle envie mérite de devenir un beau moment&nbsp;?</h2>
+
+      <div class="day-ribbon" aria-label="Le jour présent">
+        <span id="todayLabel">Aujourd’hui</span>
+        <span class="day-dot"></span>
+        <span>Une envie suffit.</span>
+      </div>
+
+      <section class="today-panel" aria-labelledby="todayPanelTitle">
+        <div class="today-panel-head">
+          <div>
+            <div class="eyebrow">Aujourd’hui</div>
+            <h3 id="todayPanelTitle">Une journée encore ouverte</h3>
+          </div>
+          <span class="today-count" id="todayCount">0</span>
+        </div>
+        <div id="todayContent"></div>
+        <div class="rechoose-line hidden" id="rechooseLine">
+          <span id="rechooseText"></span>
+          <button type="button" id="rechooseBtn">Rechoisir</button>
+        </div>
+      </section>
+
+      <article class="hero">
+        <h2>Composer une parenthèse</h2>
+        <p>Quelques heures, une belle idée, rien de compliqué.</p>
+        <button class="btn btn-light" id="composeBtn">Composer maintenant</button>
+      </article>
+
+      <div class="choices" aria-label="Choisir un moment">
+        <button class="mini-choice context-btn" data-context="Maintenant">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9 7 7M17 17l2.1 2.1M19.1 4.9 17 7M7 17l-2.1 2.1"/></svg>
+          Maintenant
+        </button>
+        <button class="mini-choice context-btn" data-context="Ce soir">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M20 15.5A8.5 8.5 0 0 1 8.5 4 8.5 8.5 0 1 0 20 15.5Z"/></svg>
+          Ce soir
+        </button>
+        <button class="mini-choice context-btn" data-context="Cette semaine">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M8 3v4M16 3v4M3 10h18"/></svg>
+          Cette semaine
+        </button>
+        <button class="mini-choice context-btn" data-context="Une belle journée">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M3 17c3-4 6-4 9 0s6 4 9 0M3 12c3-4 6-4 9 0s6 4 9 0"/></svg>
+          Une belle journée
+        </button>
+      </div>
+
+      <div id="soonSection" class="hidden">
+        <div class="section-head">
+          <h3>Bientôt</h3>
+          <button class="link-btn" data-nav="ideasPage" data-set-status="soon">Tout voir</button>
+        </div>
+        <div id="soonSuggestions" class="idea-list editorial-rail"></div>
+      </div>
+
+      <div class="section-head">
+        <h3>À l’horizon</h3>
+        <button class="link-btn" data-nav="ideasPage" data-set-status="horizon">Tout voir</button>
+      </div>
+      <div id="homeSuggestions" class="idea-list editorial-rail"></div>
+
+      <div class="section-head">
+        <h3>Pour aujourd’hui</h3>
+      </div>
+      <div class="feature-grid">
+        <button class="feature-card" id="findBtn">
+          <strong>Retrouver une envie</strong>
+          <span>Livres, films, lieux, restaurants…</span>
+        </button>
+        <button class="feature-card" id="inspireBtn">
+          <strong>Inspire-moi</strong>
+          <span>Une envie oubliée, juste pour voir.</span>
+        </button>
+        <button class="feature-card wide" id="broadenBtn">
+          <strong>Élargir mon horizon</strong>
+          <span>Trois pistes nouvelles, choisies avec mesure.</span>
+        </button>
+      </div>
+    </section>
+
+    <section class="page" id="ideasPage">
+      <div class="eyebrow">Mes curiosités</div>
+      <h2 class="intro">Tout ce qui m’a donné envie.</h2>
+      <div class="toolbar">
+        <input class="search" id="searchInput" type="search" placeholder="Rechercher une envie…">
+        <select id="categoryFilter" aria-label="Filtrer par catégorie">
+          <option value="">Toutes les catégories</option>
+          <option>Livre</option><option>Film</option><option>Série</option><option>Documentaire</option><option>Cinéma</option>
+          <option>Podcast</option><option>Musique</option><option>Restaurant</option><option>Exposition</option><option>Concert</option>
+          <option>Spectacle</option><option>Balade</option><option>Photo</option><option>Voyage</option><option>Week-end</option>
+          <option>Autre</option>
+        </select>
+        <select id="statusFilter" aria-label="Filtrer par statut">
+          <option value="">Tous les statuts</option>
+          <option value="horizon">À l’horizon</option>
+          <option value="soon">Bientôt</option>
+        </select>
+      </div>
+      <div id="ideasList" class="idea-list"></div>
+    </section>
+
+    <section class="page" id="livedPage">
+      <div class="eyebrow">Les moments qui restent</div>
+      <h2 class="intro">Un nouvel horizon est devenu un souvenir.</h2>
+      <div id="livedList"></div>
+    </section>
+  </main>
+</div>
+
+<button class="add-fab" id="addBtn" aria-label="Ajouter une envie">+</button>
+
+<nav class="bottom-nav" aria-label="Navigation principale">
+  <button class="nav-btn active" data-nav="homePage">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M5 14a7 7 0 0 1 14 0M3 16h18M6 20h12"/></svg>
+    Horizon
+  </button>
+  <button class="nav-btn" data-nav="ideasPage">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.6l-1-1a5.5 5.5 0 0 0-7.8 7.8l1 1L12 21l7.8-7.6 1-1a5.5 5.5 0 0 0 0-7.8Z"/></svg>
+    Envies
+  </button>
+  <button class="nav-btn" data-nav="livedPage">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M4 5a3 3 0 0 1 3-3h13v18H7a3 3 0 0 0-3 3V5Z"/><path d="M4 20a3 3 0 0 1 3-3h13"/></svg>
+    Vécu
+  </button>
+</nav>
+
+<div class="modal" id="addModal" aria-hidden="true">
+  <div class="sheet">
+    <div class="sheet-handle"></div>
+    <div class="sheet-head">
+      <div>
+        <div class="eyebrow" id="ideaFormEyebrow">Ajout rapide</div>
+        <h2 id="ideaFormTitle">Cela me tente</h2>
+      </div>
+      <button class="close" data-close="addModal">×</button>
+    </div>
+    <p class="subtle">Seul le titre est obligatoire. Le reste peut attendre.</p>
+    <form id="ideaForm" class="form-grid">
+      <input type="hidden" id="ideaEditId">
+      <div class="field">
+        <label for="ideaTitle">L’envie</label>
+        <input id="ideaTitle" required placeholder="Ex. Voir cette exposition à Saint-Malo">
+      </div>
+      <div class="two">
+        <div class="field">
+          <label for="ideaCategory">Catégorie</label>
+          <select id="ideaCategory">
+            <option>Livre</option><option>Film</option><option>Série</option><option>Documentaire</option><option>Cinéma</option>
+            <option>Podcast</option><option>Musique</option><option>Restaurant</option><option>Exposition</option><option>Concert</option>
+            <option>Spectacle</option><option>Balade</option><option>Photo</option><option>Voyage</option><option>Week-end</option>
+            <option selected>Autre</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="ideaDuration">Durée</label>
+          <select id="ideaDuration">
+            <option value="">À préciser</option><option>1 heure</option><option>Une soirée</option>
+            <option>2 à 3 heures</option><option>Demi-journée</option><option>Une journée</option><option>Plusieurs jours</option>
+          </select>
+        </div>
+      </div>
+      <div class="field">
+        <label for="ideaWhy">Pourquoi cela me tente</label>
+        <textarea id="ideaWhy" placeholder="Une atmosphère, une recommandation, une lumière…"></textarea>
+      </div>
+      <div class="two">
+        <div class="field">
+          <label for="ideaPlace">Lieu</label>
+          <input id="ideaPlace" placeholder="Dinan, Saint-Malo…">
+        </div>
+        <div class="field">
+          <label for="ideaWith">Avec</label>
+          <select id="ideaWith">
+            <option value="">Peu importe</option><option>Seul</option><option>À deux</option><option>En famille</option>
+          </select>
+        </div>
+      </div>
+      <div class="field">
+        <label for="ideaMoment">Moment idéal</label>
+        <input id="ideaMoment" placeholder="Ce soir, automne, beau temps…">
+      </div>
+      <div class="field">
+        <label for="ideaLink">Lien utile</label>
+        <input id="ideaLink" type="text" inputmode="url" placeholder="Site, article, réservation…">
+      </div>
+      <div class="field">
+        <label>Photo personnelle</label>
+        <div class="photo-picker">
+          <div class="photo-preview" id="ideaPhotoPreview">Aucune photo</div>
+          <div class="photo-picker-actions">
+            <button class="btn btn-outline" id="chooseIdeaPhotoBtn" type="button">Choisir une photo</button>
+            <button class="btn btn-light hidden" id="removeIdeaPhotoBtn" type="button">Retirer la photo</button>
+          </div>
+        </div>
+        <input class="file-input" id="ideaPhotoFile" type="file" accept="image/*">
+        <div class="small-note">La photo est réduite avant l’enregistrement afin de préserver l’espace de l’iPhone.</div>
+      </div>
+      <div class="actions">
+        <button class="btn btn-primary" id="ideaSubmitBtn" type="submit">Enregistrer cette envie</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<div class="modal" id="detailModal" aria-hidden="true">
+  <div class="sheet" id="detailSheet"></div>
+</div>
+
+<div class="modal" id="composeModal" aria-hidden="true">
+  <div class="sheet" id="composeSheet"></div>
+</div>
+
+<div class="modal" id="planModal" aria-hidden="true">
+  <div class="sheet">
+    <div class="sheet-handle"></div>
+    <div class="sheet-head">
+      <div><div class="eyebrow">Passer de l’envie au réel</div><h2>Planifier</h2></div>
+      <button class="close" data-close="planModal">×</button>
+    </div>
+    <form id="planForm" class="form-grid">
+      <input type="hidden" id="planIdeaId">
+      <div class="two">
+        <div class="field"><label>Date</label><input type="date" id="planDate" required></div>
+        <div class="field"><label>Heure</label><input type="time" id="planTime" value="14:00" required></div>
+      </div>
+      <div class="field">
+        <label>Durée prévue</label>
+        <select id="planDuration">
+          <option value="60">1 heure</option><option value="120">2 heures</option>
+          <option value="180" selected>3 heures</option><option value="240">Demi-journée</option><option value="480">Une journée</option>
+        </select>
+      </div>
+      <div class="field calendar-choice">
+        <label>Ajouter aussi à</label>
+        <select id="planCalendarTarget">
+          <option value="none">Clair Horizon seulement</option>
+          <option value="google">Google Agenda</option>
+          <option value="ics">Calendrier iPhone / Apple</option>
+        </select>
+        <div class="small-note">Le choix sera mémorisé pour la prochaine fois.</div>
+      </div>
+      <div class="actions">
+        <button class="btn btn-primary" type="submit">Planifier ce moment</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<div class="modal" id="memoryModal" aria-hidden="true">
+  <div class="sheet">
+    <div class="sheet-handle"></div>
+    <div class="sheet-head">
+      <div><div class="eyebrow">Un moment qui reste</div><h2>Je l’ai vécu</h2></div>
+      <button class="close" data-close="memoryModal">×</button>
+    </div>
+    <form id="memoryForm" class="form-grid">
+      <input type="hidden" id="memoryIdeaId">
+      <div class="two">
+        <div class="field"><label>Date vécue</label><input type="date" id="memoryDate"></div>
+        <div class="field"><label>Avec</label><input id="memoryWith" placeholder="Sylvie, famille…"></div>
+      </div>
+      <div class="field">
+        <label>Qu’aimerais-tu en garder&nbsp;?</label>
+        <textarea id="memoryNote" placeholder="Une belle lumière, un bon moment, à refaire hors saison…"></textarea>
+      </div>
+      <div class="field">
+        <label>Mon ressenti</label>
+        <select id="memoryFeeling">
+          <option>J’ai aimé</option><option>Mitigé</option><option>Pas pour moi</option>
+        </select>
+      </div>
+      <div class="field">
+        <label>Photo du souvenir</label>
+        <div class="photo-picker">
+          <div class="photo-preview" id="memoryPhotoPreview">Aucune photo</div>
+          <div class="photo-picker-actions">
+            <button class="btn btn-outline" id="chooseMemoryPhotoBtn" type="button">Choisir une photo</button>
+            <button class="btn btn-light hidden" id="removeMemoryPhotoBtn" type="button">Retirer la photo</button>
+          </div>
+        </div>
+        <input class="file-input" id="memoryPhotoFile" type="file" accept="image/*">
+      </div>
+      <div class="actions">
+        <button class="btn btn-primary" type="submit">En faire un souvenir</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<div class="modal" id="broadenModal" aria-hidden="true">
+  <div class="sheet">
+    <div class="sheet-handle"></div>
+    <div class="sheet-head">
+      <div><div class="eyebrow">Avec mesure</div><h2>Élargir mon horizon</h2></div>
+      <button class="close" data-close="broadenModal">×</button>
+    </div>
+    <p class="subtle">Chat proposera seulement trois pistes actuelles. Rien ne sera ajouté sans ton choix.</p>
+    <form id="broadenForm" class="form-grid">
+      <div class="field">
+        <label>Dans quel domaine&nbsp;?</label>
+        <select id="broadenCategory">
+          <option>Livre</option><option>Film</option><option>Série</option><option>Documentaire</option><option>Cinéma</option>
+          <option>Podcast</option><option>Restaurant</option><option>Exposition</option><option>Concert</option><option>Spectacle</option>
+          <option>Balade</option><option>Photo</option><option>Voyage</option><option>Week-end</option><option>Surprise</option>
+        </select>
+      </div>
+      <div class="field">
+        <label>Quelle ambiance&nbsp;?</label>
+        <select id="broadenMood">
+          <option>Calme et contemplative</option><option>Curieuse et culturelle</option><option>À deux</option>
+          <option>Dehors et active</option><option>Pour une soirée</option><option>Une belle journée</option>
+        </select>
+      </div>
+      <div class="field"><label>Autour de quel lieu&nbsp;?</label><input id="broadenPlace" placeholder="Facultatif : Cherrueix, Saint-Malo…"></div>
+      <div class="actions"><button class="btn btn-primary" type="submit">Demander trois pistes à Chat</button></div>
+    </form>
+  </div>
+</div>
+
+<div class="modal" id="visionModal" aria-hidden="true">
+  <div class="sheet">
+    <div class="sheet-handle"></div>
+    <div class="sheet-head">
+      <div><div class="eyebrow">Direction visuelle retenue</div><h2>La vision Clair Horizon</h2></div>
+      <button class="close" data-close="visionModal">×</button>
+    </div>
+    <p class="subtle">Le visuel que tu as retenu est intégré au projet comme référence fondatrice de l’application.</p>
+    <img class="vision" src="assets/vision-clair-horizon.png" alt="Concept visuel premium de Clair Horizon">
+    <div class="version">Clair Horizon V1.5</div>
+  </div>
+</div>
+
+<div class="modal" id="settingsModal" aria-hidden="true">
+  <div class="sheet">
+    <div class="sheet-handle"></div>
+    <div class="sheet-head">
+      <div><div class="eyebrow">Clair Horizon</div><h2>Réglages et sauvegarde</h2><span class="final-badge">Édition finale stabilisée</span></div>
+      <button class="close" data-close="settingsModal">×</button>
+    </div>
+    <p class="subtle">Tes envies restent enregistrées sur cet appareil. Une sauvegarde régulière permet de les conserver en sécurité.</p>
+    <div class="summary-strip">
+      <div class="summary-item"><strong id="settingsCountHorizon">0</strong><span>Horizon</span></div>
+      <div class="summary-item"><strong id="settingsCountSoon">0</strong><span>Bientôt</span></div>
+      <div class="summary-item"><strong id="settingsCountLived">0</strong><span>Vécu</span></div>
+    </div>
+    <div class="settings-grid">
+      <section class="settings-card">
+        <h3>Mes données</h3>
+        <p>Une copie régulière protège les envies, les photos et les souvenirs en cas de changement d’iPhone ou de navigateur.</p>
+        <div class="backup-health">
+          <div class="health-row"><span>Dernière sauvegarde</span><strong class="health-status"><i class="health-dot" id="backupHealthDot"></i><span id="lastBackupLabel">Jamais</span></strong></div>
+          <div class="health-row"><span>Données enregistrées</span><strong id="storageLabel">Calcul en cours…</strong></div>
+          <div class="storage-track" aria-hidden="true"><span class="storage-fill" id="storageFill"></span></div>
+          <div class="backup-note" id="backupAdvice">La sauvegarde comprend aussi les photos personnelles.</div>
+        </div>
+        <div class="settings-actions">
+          <button class="btn btn-primary" id="exportBtn">Sauvegarder maintenant</button>
+          <button class="btn btn-outline" id="importBtn">Restaurer</button>
+        </div>
+        <input class="file-input" id="importFile" type="file" accept="application/json,.json">
+      </section>
+      <section class="settings-card">
+        <h3>Mes applications Clair</h3>
+        <p>Ces liens sont facultatifs. Ils permettent de transmettre une envie devenue concrète vers tes autres applications personnelles.</p>
+        <div class="field"><label>Adresse de Clair Matin</label><input id="prefClairMatin" inputmode="url" placeholder="https://…"></div>
+        <div class="field"><label>Adresse de Clair Photo</label><input id="prefClairPhoto" inputmode="url" placeholder="https://…"></div>
+        <div class="field"><label>Adresse de Clair Musique</label><input id="prefClairMusique" inputmode="url" placeholder="https://…"></div>
+        <button class="btn btn-outline" id="saveConnectionsBtn">Enregistrer ces liens</button>
+      </section>
+      <section class="settings-card">
+        <h3>Direction visuelle</h3>
+        <p>Retrouver le visuel premium qui guide la création de l’application.</p>
+        <button class="btn btn-outline" id="openVisionBtn">Voir la vision retenue</button>
+      </section>
+      <section class="settings-card">
+        <h3>Repartir à zéro</h3>
+        <p>Supprime les données de cette version et restaure les exemples de départ.</p>
+        <button class="btn btn-outline danger" id="resetBtn">Réinitialiser l’application</button>
+      </section>
+    </div>
+    <div class="version-card"><strong>Clair Horizon V1.5</strong><span>Édition finale stabilisée<br>Données privées sur cet appareil</span></div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+(() => {
+  "use strict";
+
+  const STORAGE_KEY = "clair_horizon_v1_5";
+  const LEGACY_KEYS = ["clair_horizon_v1_4","clair_horizon_v1_3","clair_horizon_v1_2","clair_horizon_v1_1","clair_horizon_v1_0"];
+  const seedIdeas = [
+    {
+      id: crypto.randomUUID ? crypto.randomUUID() : String(Date.now()+1),
+      title: "Un matin à Dinan",
+      category: "Balade",
+      why: "Pour la lumière douce et l’atmosphère des ruelles.",
+      place: "Dinan",
+      duration: "Demi-journée",
+      withWhom: "À deux",
+      moment: "Automne",
+      status: "horizon",
+      link: "",
+      createdAt: Date.now()-1000000
+    },
+    {
+      id: crypto.randomUUID ? crypto.randomUUID() : String(Date.now()+2),
+      title: "Voir une exposition à Saint-Malo",
+      category: "Exposition",
+      why: "Associer culture, promenade et café en terrasse.",
+      place: "Saint-Malo",
+      duration: "2 à 3 heures",
+      withWhom: "À deux",
+      moment: "Cette semaine",
+      status: "horizon",
+      link: "",
+      createdAt: Date.now()-900000
+    },
+    {
+      id: crypto.randomUUID ? crypto.randomUUID() : String(Date.now()+3),
+      title: "Choisir un beau film pour une soirée calme",
+      category: "Film",
+      why: "Une soirée simple, sans chercher trop longtemps.",
+      place: "",
+      duration: "Une soirée",
+      withWhom: "À deux",
+      moment: "Ce soir",
+      status: "horizon",
+      link: "",
+      createdAt: Date.now()-800000
+    },
+    {
+      id: crypto.randomUUID ? crypto.randomUUID() : String(Date.now()+4),
+      title: "Photographier la côte après la pluie",
+      category: "Photo",
+      why: "Pour les reflets et la lumière plus dense.",
+      place: "Baie du Mont-Saint-Michel",
+      duration: "Demi-journée",
+      withWhom: "Seul",
+      moment: "Après une pluie",
+      status: "horizon",
+      link: "",
+      createdAt: Date.now()-700000
+    }
+  ];
+
+  let state = load();
+  let selectedContext = "Maintenant";
+  let pendingIdeaImage = "";
+  let pendingMemoryImage = "";
+
+  const pages = [...document.querySelectorAll(".page")];
+  const navButtons = [...document.querySelectorAll(".nav-btn")];
+  const $ = sel => document.querySelector(sel);
+
+  function freshSeed(){
+    return {ideas: JSON.parse(JSON.stringify(seedIdeas)), prefs:{clairMatinUrl:"",clairPhotoUrl:"",clairMusiqueUrl:"",calendarTarget:"none",lastBackupAt:"",lastRestoreAt:"",lastDataChangeAt:""}};
+  }
+
+  function safePref(value){
+    return typeof value === "string" ? value.trim() : "";
+  }
+
+  function normalizeState(candidate){
+    if(!candidate || !Array.isArray(candidate.ideas)) return null;
+    return {
+      ideas: candidate.ideas.filter(Boolean).map(i=>({
+        id: i.id || (crypto.randomUUID ? crypto.randomUUID() : String(Date.now()+Math.random())),
+        title: i.title || "Envie sans titre",
+        category: i.category || "Autre",
+        why: i.why || "",
+        place: i.place || "",
+        duration: i.duration || "",
+        withWhom: i.withWhom || "",
+        moment: i.moment || "",
+        link: i.link || "",
+        imageData: i.imageData || "",
+        status: ["horizon","soon","lived"].includes(i.status) ? i.status : "horizon",
+        createdAt: i.createdAt || Date.now(),
+        plannedAt: i.plannedAt || "",
+        livedAt: i.livedAt || "",
+        livedDate: i.livedDate || "",
+        memoryWith: i.memoryWith || "",
+        memoryImageData: i.memoryImageData || "",
+        memory: i.memory || "",
+        feeling: i.feeling || ""
+      })),
+      prefs: {
+        clairMatinUrl: safePref(candidate.prefs?.clairMatinUrl),
+        clairPhotoUrl: safePref(candidate.prefs?.clairPhotoUrl),
+        clairMusiqueUrl: safePref(candidate.prefs?.clairMusiqueUrl),
+        calendarTarget: ["none","google","ics"].includes(candidate.prefs?.calendarTarget) ? candidate.prefs.calendarTarget : "none",
+        lastBackupAt: safePref(candidate.prefs?.lastBackupAt),
+        lastRestoreAt: safePref(candidate.prefs?.lastRestoreAt),
+        lastDataChangeAt: safePref(candidate.prefs?.lastDataChangeAt)
+      }
+    };
+  }
+
+  function load(){
+    const keys = [STORAGE_KEY, ...LEGACY_KEYS];
+    for(const key of keys){
+      try{
+        const raw = localStorage.getItem(key);
+        if(!raw) continue;
+        const normalized = normalizeState(JSON.parse(raw));
+        if(normalized){
+          if(key !== STORAGE_KEY) localStorage.setItem(STORAGE_KEY, JSON.stringify(normalized));
+          return normalized;
+        }
+      }catch(e){}
+    }
+    return freshSeed();
+  }
+
+  function save(options={}){
+    const markChange = options.markChange !== false;
+    const previousRaw = localStorage.getItem(STORAGE_KEY);
+    state.prefs = state.prefs || {};
+    if(markChange) state.prefs.lastDataChangeAt = new Date().toISOString();
+    try{
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      renderAll();
+      return true;
+    }catch(e){
+      if(previousRaw){
+        try{ state = normalizeState(JSON.parse(previousRaw)) || state; }catch(err){}
+      }
+      renderAll();
+      alert("L’espace de stockage de l’iPhone est presque plein pour Clair Horizon. La dernière modification n’a pas été enregistrée. Sauvegarde tes données, puis retire une ou deux photos inutiles.");
+      return false;
+    }
+  }
+
+  function esc(value=""){
+    return String(value).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#039;"}[c]));
+  }
+
+  function localDateValue(date){
+    const y = date.getFullYear();
+    const m = String(date.getMonth()+1).padStart(2,"0");
+    const d = String(date.getDate()).padStart(2,"0");
+    return `${y}-${m}-${d}`;
+  }
+
+  function googleLocalDate(date){
+    const y = date.getFullYear();
+    const m = String(date.getMonth()+1).padStart(2,"0");
+    const d = String(date.getDate()).padStart(2,"0");
+    const h = String(date.getHours()).padStart(2,"0");
+    const min = String(date.getMinutes()).padStart(2,"0");
+    const sec = String(date.getSeconds()).padStart(2,"0");
+    return `${y}${m}${d}T${h}${min}${sec}`;
+  }
+
+  function prettyPlannedDate(value){
+    if(!value) return "";
+    const date = new Date(value);
+    if(Number.isNaN(date.getTime())) return "";
+    return new Intl.DateTimeFormat("fr-FR",{weekday:"long",day:"numeric",month:"long",hour:"2-digit",minute:"2-digit"}).format(date);
+  }
+
+  function prettyShortDate(value){
+    if(!value) return "";
+    const date = new Date(`${value}T12:00:00`);
+    if(Number.isNaN(date.getTime())) return value;
+    return new Intl.DateTimeFormat("fr-FR",{day:"numeric",month:"long",year:"numeric"}).format(date);
+  }
+
+
+  function prettyBackupDate(value){
+    if(!value) return "Jamais";
+    const date=new Date(value);
+    if(Number.isNaN(date.getTime())) return "Jamais";
+    return new Intl.DateTimeFormat("fr-FR",{day:"numeric",month:"short",year:"numeric",hour:"2-digit",minute:"2-digit"}).format(date);
+  }
+
+  function bytesOfState(){
+    try{return new Blob([JSON.stringify(state)]).size;}catch(e){return JSON.stringify(state).length*2;}
+  }
+
+  function formatBytes(bytes){
+    if(bytes<1024) return `${bytes} o`;
+    if(bytes<1024*1024) return `${Math.round(bytes/1024)} Ko`;
+    return `${(bytes/(1024*1024)).toFixed(1).replace(".",",")} Mo`;
+  }
+
+  function updateDataHealth(){
+    const label=document.getElementById("lastBackupLabel");
+    const dot=document.getElementById("backupHealthDot");
+    const storage=document.getElementById("storageLabel");
+    const fill=document.getElementById("storageFill");
+    const advice=document.getElementById("backupAdvice");
+    if(!label || !dot || !storage || !fill || !advice) return;
+    const last=state.prefs?.lastBackupAt || "";
+    label.textContent=prettyBackupDate(last);
+    const age=last ? Date.now()-new Date(last).getTime() : Infinity;
+    const recent=Number.isFinite(age) && age < 30*86400000;
+    dot.classList.toggle("ok",recent);
+    const bytes=bytesOfState();
+    const photos=state.ideas.reduce((n,i)=>n+(i.imageData?1:0)+(i.memoryImageData?1:0),0);
+    storage.textContent=`${formatBytes(bytes)} · ${photos} photo${photos>1?"s":""}`;
+    const assumedLimit=5*1024*1024;
+    fill.style.width=`${Math.min(100,Math.max(3,bytes/assumedLimit*100))}%`;
+    if(!last) advice.textContent="Aucune sauvegarde externe pour le moment. Elle comprend aussi les photos personnelles.";
+    else if(!recent) advice.textContent="La dernière sauvegarde date de plus de 30 jours. Une nouvelle copie est conseillée.";
+    else advice.textContent="Les données locales disposent d’une sauvegarde récente.";
+  }
+
+  function plannedDayKey(idea){
+    if(!idea?.plannedAt) return "";
+    const date=new Date(idea.plannedAt);
+    return Number.isNaN(date.getTime()) ? "" : localDateValue(date);
+  }
+
+  function plannedTime(idea){
+    if(!idea?.plannedAt) return "";
+    const date=new Date(idea.plannedAt);
+    if(Number.isNaN(date.getTime())) return "";
+    return new Intl.DateTimeFormat("fr-FR",{hour:"2-digit",minute:"2-digit"}).format(date);
+  }
+
+  function safeUrl(value){
+    const trimmed = (value || "").trim();
+    if(!trimmed) return "";
+    return /^https?:\/\//i.test(trimmed) ? trimmed : `https://${trimmed}`;
+  }
+
+
+  function visualForIdea(idea, memory=false){
+    const personal = memory ? (idea?.memoryImageData || idea?.imageData) : idea?.imageData;
+    if(personal) return {url:personal,position:"center"};
+    const category=(idea?.category || "Autre").toLowerCase();
+    if(["photo","voyage","week-end","concert","spectacle"].includes(category)) return {url:"assets/saint-malo.jpg",position:"center"};
+    if(["balade","restaurant","exposition","cinéma"].includes(category)) return {url:"assets/dinan.jpg",position:"center 42%"};
+    if(["film","série","documentaire","livre","podcast","musique"].includes(category)) return {url:"assets/horizon.jpg",position:"center 46%"};
+    return {url:"assets/horizon.jpg",position:"center"};
+  }
+
+  function todayLabel(){
+    const value=new Intl.DateTimeFormat("fr-FR",{weekday:"long",day:"numeric",month:"long"}).format(new Date());
+    return value.charAt(0).toUpperCase()+value.slice(1);
+  }
+
+  function updateCounts(){
+    const counts = {
+      horizon: state.ideas.filter(i=>i.status==="horizon").length,
+      soon: state.ideas.filter(i=>i.status==="soon").length,
+      lived: state.ideas.filter(i=>i.status==="lived").length
+    };
+    ["countHorizon","settingsCountHorizon"].forEach(id=>{const el=document.getElementById(id);if(el)el.textContent=counts.horizon;});
+    ["countSoon","settingsCountSoon"].forEach(id=>{const el=document.getElementById(id);if(el)el.textContent=counts.soon;});
+    ["countLived","settingsCountLived"].forEach(id=>{const el=document.getElementById(id);if(el)el.textContent=counts.lived;});
+  }
+
+  function showToast(message){
+    const toast = $("#toast");
+    toast.textContent = message;
+    toast.classList.add("show");
+    clearTimeout(showToast.timer);
+    showToast.timer = setTimeout(()=>toast.classList.remove("show"),2200);
+  }
+
+  function openModal(id){
+    const modal = document.getElementById(id);
+    modal.classList.add("open");
+    modal.setAttribute("aria-hidden","false");
+    document.body.style.overflow = "hidden";
+  }
+
+  function closeModal(id){
+    const modal = document.getElementById(id);
+    modal.classList.remove("open");
+    modal.setAttribute("aria-hidden","true");
+    document.body.style.overflow = "";
+  }
+
+  function navigate(id){
+    pages.forEach(p=>p.classList.toggle("active",p.id===id));
+    navButtons.forEach(b=>b.classList.toggle("active",b.dataset.nav===id));
+    window.scrollTo({top:0,behavior:"smooth"});
+    renderAll();
+  }
+
+  function ideaCard(idea){
+    const extra = [idea.duration,idea.place,idea.withWhom].filter(Boolean);
+    const visual=visualForIdea(idea);
+    return `
+      <article class="idea-card" data-id="${esc(idea.id)}" style="--idea-image:url('${esc(visual.url)}');--idea-position:${esc(visual.position)}">
+        <div class="idea-visual">
+          <span class="pill">${esc(idea.category)}</span>
+          <span class="status-mark" aria-label="${esc(idea.status==='soon'?'Bientôt':'À l’horizon')}">${idea.status==='soon'?'⌁':'○'}</span>
+        </div>
+        <div class="idea-content">
+          <div class="idea-top"><h4>${esc(idea.title)}</h4></div>
+          <p>${esc(idea.why || "Une envie à laisser mûrir.")}</p>
+          ${idea.status==="soon" && idea.plannedAt ? `<div class="planned-line">⌁ ${esc(prettyPlannedDate(idea.plannedAt))}</div>` : ""}
+          ${extra.length ? `<div class="meta">${extra.map(x=>`<span>${esc(x)}</span>`).join("")}</div>` : ""}
+        </div>
+      </article>`;
+  }
+
+  function renderToday(){
+    const todayKey=localDateValue(new Date());
+    const planned=state.ideas.filter(i=>i.status==="soon" && i.plannedAt);
+    const todayItems=planned.filter(i=>plannedDayKey(i)===todayKey).sort((a,b)=>String(a.plannedAt).localeCompare(String(b.plannedAt)));
+    const overdue=planned.filter(i=>plannedDayKey(i) && plannedDayKey(i)<todayKey);
+    const title=$("#todayPanelTitle");
+    const count=$("#todayCount");
+    const content=$("#todayContent");
+    const rechoose=$("#rechooseLine");
+    count.textContent=String(todayItems.length);
+    title.textContent=todayItems.length ? (todayItems.length===1 ? "Un beau moment est prévu" : `${todayItems.length} beaux moments sont prévus`) : "Une journée encore ouverte";
+    if(todayItems.length){
+      content.innerHTML=`<div class="today-stack">${todayItems.map(i=>`
+        <button class="today-moment" type="button" data-today-id="${esc(i.id)}">
+          <span class="today-time">${esc(plannedTime(i))}<small>${esc(i.duration||"prévu")}</small></span>
+          <span><strong>${esc(i.title)}</strong><span>${esc(i.place || i.category)}</span></span>
+          <span class="today-arrow">›</span>
+        </button>`).join("")}</div>`;
+    }else{
+      const suggestion=relevantIdeas("Maintenant")[0];
+      content.innerHTML=suggestion ? `
+        <div class="today-open">
+          <div><strong>Rien n’est imposé.</strong><span>${esc(suggestion.title)} pourrait être une possibilité, seulement si l’envie est là.</span></div>
+          <button class="btn btn-outline" type="button" data-today-id="${esc(suggestion.id)}">Voir</button>
+        </div>` : `<div class="today-open"><div><strong>Rien n’est imposé.</strong><span>La journée peut aussi rester simplement ouverte.</span></div></div>`;
+    }
+    rechoose.classList.toggle("hidden",!overdue.length);
+    if(overdue.length){
+      $("#rechooseText").textContent=overdue.length===1 ? "Une envie passée peut être rechoisie, sans retard." : `${overdue.length} envies passées peuvent être rechoisies, sans retard.`;
+    }
+  }
+
+  function renderHome(){
+    const todayKey=localDateValue(new Date());
+    const soon = state.ideas
+      .filter(i=>i.status==="soon" && (!i.plannedAt || plannedDayKey(i)>todayKey))
+      .sort((a,b)=>String(a.plannedAt||"9999").localeCompare(String(b.plannedAt||"9999")))
+      .slice(0,3);
+    const horizon = state.ideas.filter(i=>i.status==="horizon").slice(0,3);
+    $("#soonSection").classList.toggle("hidden", !soon.length);
+    $("#soonSuggestions").innerHTML = soon.map(ideaCard).join("");
+    $("#homeSuggestions").innerHTML = horizon.length ? horizon.map(ideaCard).join("") :
+      `<div class="empty">Aucune envie à l’horizon.<br>La prochaine peut être ajoutée en quelques secondes.<br><button class="btn btn-outline" type="button" data-open-add>Ajouter une envie</button></div>`;
+    renderToday();
+    updateCounts();
+  }
+
+  function renderIdeas(){
+    const term = ($("#searchInput")?.value || "").trim().toLowerCase();
+    const cat = $("#categoryFilter")?.value || "";
+    const status = $("#statusFilter")?.value || "";
+    let ideas = state.ideas.filter(i=>i.status!=="lived");
+    if(term) ideas = ideas.filter(i=>[i.title,i.category,i.why,i.place,i.moment,i.link].join(" ").toLowerCase().includes(term));
+    if(cat) ideas = ideas.filter(i=>i.category===cat);
+    if(status) ideas = ideas.filter(i=>i.status===status);
+    ideas.sort((a,b)=>{
+      if(a.status!==b.status) return a.status==="soon" ? -1 : 1;
+      return Number(b.createdAt||0)-Number(a.createdAt||0);
+    });
+    $("#ideasList").innerHTML = ideas.length ? ideas.map(ideaCard).join("") :
+      `<div class="empty">Aucune envie ne correspond à cette recherche.<br><button class="btn btn-outline" type="button" data-clear-filters>Effacer les filtres</button></div>`;
+  }
+
+  function renderLived(){
+    const lived = state.ideas.filter(i=>i.status==="lived")
+      .sort((a,b)=>String(b.livedAt||"").localeCompare(String(a.livedAt||"")));
+    $("#livedList").innerHTML = lived.length ? lived.map(i=>`
+      <article class="memory-card" data-id="${esc(i.id)}">
+        <div class="memory-photo" style="--memory-image:url('${esc(visualForIdea(i,true).url)}')"></div>
+        <div>
+          <span class="pill">${esc(i.feeling || "Vécu")}</span>
+          <h4>${esc(i.title)}</h4>
+          <p>${esc(i.memory || "Un nouvel horizon est devenu un souvenir.")}</p>
+          <div class="memory-meta">${i.livedDate?`<span>${esc(prettyShortDate(i.livedDate))}</span>`:""}${i.memoryWith?`<span>· ${esc(i.memoryWith)}</span>`:""}</div>
+        </div>
+      </article>`).join("") :
+      `<div class="empty">Les envies vécues apparaîtront ici, sans classement ni culpabilité.<br><button class="btn btn-outline" type="button" data-nav="ideasPage">Retrouver une envie</button></div>`;
+  }
+
+  function renderAll(){
+    renderHome(); renderIdeas(); renderLived(); updateCounts();
+    const label=document.getElementById("todayLabel");
+    if(label) label.textContent=todayLabel();
+    updateDataHealth();
+  }
+
+  function showDetail(id){
+    const idea = state.ideas.find(i=>i.id===id);
+    if(!idea) return;
+    const detail = $("#detailSheet");
+    detail.innerHTML = `
+      <div class="sheet-handle"></div>
+      <div class="sheet-head">
+        <div><div class="eyebrow">${esc(idea.category)}</div><h2>${esc(idea.title)}</h2></div>
+        <button class="close" data-close="detailModal">×</button>
+      </div>
+      <div class="detail-image" style="--detail-image:url('${esc(visualForIdea(idea,idea.status==="lived").url)}');--detail-position:${esc(visualForIdea(idea,idea.status==="lived").position)}"><span class="pill">${esc(idea.status==="lived"?"Vécu":idea.status==="soon"?"Bientôt":"À l’horizon")}</span></div>
+      <div class="experience-line">${esc(idea.why || "Une envie à laisser mûrir.")}</div>
+      <div class="premium-note">Clair Horizon garde la raison première de cette envie.</div>
+      <div class="detail-actions">
+        ${idea.status!=="lived" ? `
+          <button class="btn btn-primary" data-action="live" data-id="${esc(idea.id)}">Je l’ai vécu</button>
+          <button class="btn btn-outline" data-action="plan" data-id="${esc(idea.id)}">${idea.plannedAt?"Replanifier":"Planifier"}</button>
+          <button class="btn btn-outline" data-action="edit" data-id="${esc(idea.id)}">Modifier</button>
+          <button class="btn btn-outline" data-action="chat" data-id="${esc(idea.id)}">Demander à Chat</button>
+        ` : `<button class="btn btn-outline" data-action="chat" data-id="${esc(idea.id)}">En reparler avec Chat</button>`}
+        <button class="btn btn-outline" data-action="search" data-id="${esc(idea.id)}">Rechercher maintenant</button>
+        <button class="btn btn-outline" data-action="share" data-id="${esc(idea.id)}">Partager</button>
+        ${idea.place ? `<button class="btn btn-outline" data-action="map" data-id="${esc(idea.id)}">Voir sur la carte</button>` : ""}
+        ${idea.link ? `<button class="btn btn-outline" data-action="link" data-id="${esc(idea.id)}">Ouvrir le lien utile</button>` : ""}
+        ${appActionForIdea(idea)}
+      </div>
+      <div class="info-list">
+        <div class="info-row"><span>Durée</span><span>${esc(idea.duration || "À préciser")}</span></div>
+        <div class="info-row"><span>Moment idéal</span><span>${esc(idea.moment || "Quand l’envie revient")}</span></div>
+        <div class="info-row"><span>Avec</span><span>${esc(idea.withWhom || "Peu importe")}</span></div>
+        <div class="info-row"><span>Lieu</span><span>${esc(idea.place || "Chez soi ou à préciser")}</span></div>
+        ${idea.status==="soon" && idea.plannedAt ? `<div class="info-row"><span>Prévu</span><span>${esc(prettyPlannedDate(idea.plannedAt))}</span></div>` : ""}
+        ${idea.status==="lived" && idea.livedDate ? `<div class="info-row"><span>Vécu le</span><span>${esc(prettyShortDate(idea.livedDate))}</span></div>` : ""}
+        ${idea.status==="lived" && idea.memoryWith ? `<div class="info-row"><span>Avec</span><span>${esc(idea.memoryWith)}</span></div>` : ""}
+      </div>
+      <div class="actions">
+        ${idea.status!=="lived" ? `<button class="btn btn-light" data-action="soon" data-id="${esc(idea.id)}">${idea.status==="soon"?"Remettre à l’horizon":"Mettre dans Bientôt"}</button>` : ""}
+        ${idea.status!=="lived" && idea.plannedAt ? `<button class="btn btn-light" data-action="unplan" data-id="${esc(idea.id)}">Retirer la date</button>` : ""}
+        <button class="btn btn-light" data-action="delete" data-id="${esc(idea.id)}">Supprimer cette envie</button>
+      </div>`;
+    openModal("detailModal");
+  }
+
+  function relevantIdeas(context){
+    const active = state.ideas.filter(i=>i.status!=="lived");
+    if(!active.length) return [];
+    const c = context.toLowerCase();
+    let scored = active.map(i=>{
+      let score = Math.random()*2;
+      const text = [i.duration,i.moment,i.category,i.why].join(" ").toLowerCase();
+      if(c.includes("soir") && /(soir|film|série|documentaire|cinéma|livre|podcast|musique|concert|spectacle)/.test(text)) score+=5;
+      if(c.includes("journée") && /(journée|demi-journée|balade|photo|voyage|week-end|exposition|restaurant)/.test(text)) score+=5;
+      if(c.includes("semaine") && i.status==="soon") score+=3;
+      if(c.includes("maintenant") && /(1 heure|2 à 3 heures|livre|film|série|documentaire|podcast|musique)/.test(text)) score+=3;
+      return {i,score};
+    }).sort((a,b)=>b.score-a.score);
+    return scored.slice(0,3).map(x=>x.i);
+  }
+
+  function compose(context=selectedContext){
+    const ideas = relevantIdeas(context);
+    const sheet = $("#composeSheet");
+    if(!ideas.length){
+      sheet.innerHTML = `<div class="sheet-handle"></div><div class="sheet-head"><div><div class="eyebrow">Une parenthèse</div><h2>${esc(context)}</h2></div><button class="close" data-close="composeModal">×</button></div><div class="empty">Ajoute quelques envies pour que Clair Horizon puisse composer un moment.</div>`;
+      openModal("composeModal"); return;
+    }
+    sheet.innerHTML = `
+      <div class="sheet-handle"></div>
+      <div class="sheet-head">
+        <div><div class="eyebrow">${esc(context)}</div><h2>Une parenthèse pour toi</h2></div>
+        <button class="close" data-close="composeModal">×</button>
+      </div>
+      <p class="subtle">Une proposition construite uniquement à partir de tes propres envies.</p>
+      <div class="plan-card">
+        ${ideas.map((i,idx)=>`
+          <div class="plan-item">
+            <div class="plan-num">${idx+1}</div>
+            <div><strong>${esc(i.title)}</strong><div class="subtle">${esc(i.category)}${i.place?" · "+esc(i.place):""}</div></div>
+          </div>`).join("")}
+      </div>
+      <div class="actions">
+        <button class="btn btn-primary" data-compose-chat='${esc(JSON.stringify(ideas.map(i=>({title:i.title,category:i.category,place:i.place,why:i.why}))))}'>Affiner avec Chat</button>
+        ${ideas.some(i=>i.place) ? `<button class="btn btn-outline" data-action="map" data-id="${esc(ideas.find(i=>i.place).id)}">Voir le premier lieu sur la carte</button>` : ""}
+      </div>`;
+    openModal("composeModal");
+  }
+
+  function openExternal(url){
+    const target = window.open(url,"_blank");
+    if(!target){
+      window.location.href = url;
+      return null;
+    }
+    try{ target.opener = null; }catch(e){}
+    return target;
+  }
+
+  function copyPrompt(prompt){
+    if(navigator.clipboard && window.isSecureContext){
+      return navigator.clipboard.writeText(prompt);
+    }
+    return new Promise((resolve,reject)=>{
+      const area=document.createElement("textarea");
+      area.value=prompt; area.setAttribute("readonly","");
+      area.style.position="fixed"; area.style.opacity="0"; area.style.pointerEvents="none";
+      document.body.appendChild(area); area.select(); area.setSelectionRange(0,area.value.length);
+      try{ document.execCommand("copy") ? resolve() : reject(new Error("copy")); }
+      catch(e){ reject(e); }
+      finally{ area.remove(); }
+    });
+  }
+
+  async function askChat(ideaOrIdeas){
+    let prompt;
+    if(Array.isArray(ideaOrIdeas)){
+      prompt = `Dans mon application Clair Horizon, voici les envies retenues pour composer une parenthèse :\n${ideaOrIdeas.map((i,n)=>`${n+1}. ${i.title}${i.place?" à "+i.place:""} — ${i.why||""}`).join("\n")}\nAide-moi à en faire un moment simple, cohérent et agréable. Ne surcharge pas le programme. Vérifie les informations actuelles utiles si nécessaire.`;
+    }else{
+      const i = ideaOrIdeas;
+      prompt = `Dans mon application Clair Horizon, j’ai enregistré cette envie : "${i.title}". Catégorie : ${i.category}. Lieu : ${i.place||"non précisé"}. Durée : ${i.duration||"non précisée"}. Pourquoi cela me tente : ${i.why||"non précisé"}.${i.link ? ` Lien utile : ${i.link}.` : ""} Aide-moi à décider si c’est le bon moment et à la transformer en expérience simple, sans en faire une usine à gaz.`;
+    }
+    // Open Chat during the user's tap event: iOS otherwise may block the new window.
+    const chatWindow = openExternal("https://chatgpt.com/");
+    try{
+      await copyPrompt(prompt);
+      showToast("Question copiée. Colle-la dans Chat.");
+    }catch(e){
+      showToast("Chat est ouvert. La copie automatique n’a pas fonctionné.");
+    }
+    return chatWindow;
+  }
+
+  function updatePhotoPreview(previewId, removeId, data){
+    const preview=document.getElementById(previewId);
+    const remove=document.getElementById(removeId);
+    if(!preview || !remove) return;
+    if(data){
+      preview.textContent="";
+      preview.style.backgroundImage=`url("${data}")`;
+      remove.classList.remove("hidden");
+    }else{
+      preview.style.backgroundImage="";
+      preview.textContent="Aucune photo";
+      remove.classList.add("hidden");
+    }
+  }
+
+  function resizeImage(file){
+    return new Promise((resolve,reject)=>{
+      if(!file || !file.type.startsWith("image/")){reject(new Error("image"));return;}
+      if(file.size>30*1024*1024){reject(new Error("trop volumineuse"));return;}
+      const reader=new FileReader();
+      reader.onerror=()=>reject(reader.error || new Error("lecture"));
+      reader.onload=()=>{
+        const img=new Image();
+        img.onerror=()=>reject(new Error("image"));
+        img.onload=()=>{
+          const maxSide=960;
+          const ratio=Math.min(1,maxSide/Math.max(img.width,img.height));
+          const canvas=document.createElement("canvas");
+          canvas.width=Math.max(1,Math.round(img.width*ratio));
+          canvas.height=Math.max(1,Math.round(img.height*ratio));
+          const ctx=canvas.getContext("2d",{alpha:false});
+          ctx.fillStyle="#F3EEE6";ctx.fillRect(0,0,canvas.width,canvas.height);
+          ctx.drawImage(img,0,0,canvas.width,canvas.height);
+          let quality=.72;
+          let data=canvas.toDataURL("image/jpeg",quality);
+          while(data.length>360000 && quality>.34){quality-=.07;data=canvas.toDataURL("image/jpeg",quality);}
+          resolve(data);
+        };
+        img.src=reader.result;
+      };
+      reader.readAsDataURL(file);
+    });
+  }
+
+  function searchExternal(idea){
+    const c=(idea.category||"").toLowerCase();
+    const base=[idea.title,idea.place].filter(Boolean).join(" ");
+    let query=base;
+    if(c==="livre") query=`${idea.title} livre avis résumé sans spoiler`;
+    else if(["film","série","documentaire"].includes(c)) query=`${idea.title} où voir actuellement avis sans spoiler`;
+    else if(c==="cinéma") query=`${idea.title} séances cinéma ${idea.place||"près de moi"}`;
+    else if(c==="restaurant") query=`${idea.title} restaurant ${idea.place||""} horaires menu`;
+    else if(["exposition","concert","spectacle"].includes(c)) query=`${idea.title} ${idea.place||""} dates horaires billets`;
+    else if(c==="podcast") query=`${idea.title} podcast écouter`;
+    else if(c==="musique") query=`${idea.title} album artiste écouter`;
+    else if(["balade","photo","voyage","week-end"].includes(c)) query=`${idea.title} ${idea.place||""} itinéraire informations`;
+    openExternal(`https://www.google.com/search?q=${encodeURIComponent(query)}`);
+  }
+
+  function appActionForIdea(idea){
+    const prefs=state.prefs||{};
+    const category=(idea.category||"").toLowerCase();
+    const buttons=[];
+    if(category==="photo" && prefs.clairPhotoUrl) buttons.push(`<button class="btn btn-outline" data-action="app-photo" data-id="${esc(idea.id)}">Ouvrir Clair Photo</button>`);
+    if(category==="musique" && prefs.clairMusiqueUrl) buttons.push(`<button class="btn btn-outline" data-action="app-music" data-id="${esc(idea.id)}">Ouvrir Clair Musique</button>`);
+    if(idea.status==="soon" && prefs.clairMatinUrl) buttons.push(`<button class="btn btn-outline" data-action="app-matin" data-id="${esc(idea.id)}">Envoyer vers Clair Matin</button>`);
+    return buttons.join("");
+  }
+
+  async function openConnectedApp(kind,idea){
+    const prefs=state.prefs||{};
+    const url=kind==="matin"?prefs.clairMatinUrl:kind==="photo"?prefs.clairPhotoUrl:prefs.clairMusiqueUrl;
+    if(!url){showToast("L’adresse de cette application n’est pas encore renseignée.");return;}
+    let prompt=`Clair Horizon — ${idea.title}`;
+    if(kind==="matin") prompt=`À prévoir : ${idea.title}${idea.plannedAt?` — ${prettyPlannedDate(idea.plannedAt)}`:""}${idea.place?` — ${idea.place}`:""}`;
+    if(kind==="photo") prompt=`Projet photo : ${idea.title}${idea.place?` — ${idea.place}`:""}. Intention : ${idea.why||"à préciser"}.`;
+    if(kind==="music") prompt=`À retrouver dans Clair Musique : ${idea.title}. ${idea.why||""}`;
+    try{await copyPrompt(prompt);showToast("Informations copiées. Colle-les dans l’application.");}catch(e){showToast("L’application va s’ouvrir.");}
+    openExternal(safeUrl(url));
+  }
+
+  async function shareIdea(idea){
+    const text=[idea.title,idea.why,idea.place?`Lieu : ${idea.place}`:"",idea.plannedAt?`Prévu : ${prettyPlannedDate(idea.plannedAt)}`:""].filter(Boolean).join("\n");
+    if(navigator.share){
+      try{await navigator.share({title:idea.title,text});return;}catch(e){if(e?.name==="AbortError")return;}
+    }
+    try{await copyPrompt(text);showToast("L’envie a été copiée pour être partagée.");}catch(e){showToast("Le partage n’est pas disponible sur cet appareil.");}
+  }
+
+  function openMap(idea){
+    if(!idea.place){showToast("Aucun lieu n’est encore renseigné.");return;}
+    openExternal(`https://maps.apple.com/?q=${encodeURIComponent(idea.place)}`);
+  }
+
+  function openPlan(id){
+    const idea = state.ideas.find(i=>i.id===id); if(!idea)return;
+    $("#planIdeaId").value=id;
+    const suggested = idea.plannedAt ? new Date(idea.plannedAt) : new Date(Date.now()+86400000);
+    $("#planDate").value = localDateValue(suggested);
+    $("#planTime").value = `${String(suggested.getHours()).padStart(2,"0")}:${String(suggested.getMinutes()).padStart(2,"0")}`;
+    $("#planCalendarTarget").value=state.prefs?.calendarTarget || "none";
+    closeModal("detailModal");
+    openModal("planModal");
+  }
+
+  function icsEscape(value=""){
+    return String(value)
+      .replace(/\\/g,"\\\\")
+      .replace(/\r?\n/g,"\\n")
+      .replace(/,/g,"\\,")
+      .replace(/;/g,"\\;");
+  }
+
+  function utcIcsDate(date){
+    return date.toISOString().replace(/[-:]/g,"").replace(/\.\d{3}Z$/,"Z");
+  }
+
+  function downloadCalendarFile(idea,start,end){
+    const details=[idea.why,idea.duration?`Durée envisagée : ${idea.duration}`:"","Planifié depuis Clair Horizon."].filter(Boolean).join("\n");
+    const content=[
+      "BEGIN:VCALENDAR","VERSION:2.0","PRODID:-//Clair Horizon//FR","CALSCALE:GREGORIAN","METHOD:PUBLISH",
+      "BEGIN:VEVENT",`UID:${icsEscape(idea.id)}@clair-horizon`,`DTSTAMP:${utcIcsDate(new Date())}`,
+      `DTSTART:${utcIcsDate(start)}`,`DTEND:${utcIcsDate(end)}`,`SUMMARY:${icsEscape(idea.title)}`,
+      `DESCRIPTION:${icsEscape(details)}`,idea.place?`LOCATION:${icsEscape(idea.place)}`:"","END:VEVENT","END:VCALENDAR"
+    ].filter(Boolean).join("\r\n");
+    const blob=new Blob([content],{type:"text/calendar;charset=utf-8"});
+    const url=URL.createObjectURL(blob);
+    const a=document.createElement("a");a.href=url;a.download=`Clair_Horizon_${localDateValue(start)}.ics`;
+    document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1500);
+  }
+
+  function planIdea(id,dateStr,timeStr,duration,target="none"){
+    const idea = state.ideas.find(i=>i.id===id); if(!idea)return;
+    const start = new Date(`${dateStr}T${timeStr}:00`);
+    if(Number.isNaN(start.getTime())){
+      showToast("La date ou l’heure n’est pas valide.");
+      return;
+    }
+    const minutes = Number(duration);
+    const end = new Date(start.getTime()+(Number.isFinite(minutes)?minutes:180)*60000);
+    const details = [
+      idea.why,
+      idea.duration ? `Durée envisagée : ${idea.duration}` : "",
+      "Planifié depuis Clair Horizon."
+    ].filter(Boolean).join("\n");
+    const url = new URL("https://calendar.google.com/calendar/render");
+    url.searchParams.set("action","TEMPLATE");
+    url.searchParams.set("text",idea.title);
+    url.searchParams.set("dates",`${googleLocalDate(start)}/${googleLocalDate(end)}`);
+    url.searchParams.set("ctz","Europe/Paris");
+    url.searchParams.set("details",details);
+    if(idea.place) url.searchParams.set("location",idea.place);
+    idea.status="soon";
+    idea.plannedAt=start.toISOString();
+    state.prefs=state.prefs||{};
+    state.prefs.calendarTarget=target;
+    if(!save()) return;
+    if(target==="google"){
+      openExternal(url.toString());
+      showToast("Le moment est planifié et prêt dans Google Agenda.");
+    }else if(target==="ics"){
+      downloadCalendarFile(idea,start,end);
+      showToast("Le moment est planifié. Le calendrier iPhone est prêt.");
+    }else{
+      showToast("Le moment est planifié dans Clair Horizon.");
+    }
+  }
+
+  function openIdeaForm(idea=null){
+    $("#ideaForm").reset();
+    $("#ideaEditId").value = idea ? idea.id : "";
+    $("#ideaFormEyebrow").textContent = idea ? "Mettre à jour" : "Ajout rapide";
+    $("#ideaFormTitle").textContent = idea ? "Modifier cette envie" : "Cela me tente";
+    $("#ideaSubmitBtn").textContent = idea ? "Enregistrer les modifications" : "Enregistrer cette envie";
+    pendingIdeaImage = idea?.imageData || "";
+    updatePhotoPreview("ideaPhotoPreview","removeIdeaPhotoBtn",pendingIdeaImage);
+    if(idea){
+      $("#ideaTitle").value = idea.title || "";
+      $("#ideaCategory").value = idea.category || "Autre";
+      $("#ideaDuration").value = idea.duration || "";
+      $("#ideaWhy").value = idea.why || "";
+      $("#ideaPlace").value = idea.place || "";
+      $("#ideaWith").value = idea.withWhom || "";
+      $("#ideaMoment").value = idea.moment || "";
+      $("#ideaLink").value = idea.link || "";
+    }
+    openModal("addModal");
+    setTimeout(()=>$("#ideaTitle").focus(),180);
+  }
+
+  function exportBackup(){
+    state.prefs=state.prefs||{};
+    state.prefs.lastBackupAt=new Date().toISOString();
+    save({markChange:false});
+    const payload = {
+      app: "Clair Horizon",
+      version: "1.5",
+      exportedAt: state.prefs.lastBackupAt,
+      ideas: state.ideas,
+      prefs: state.prefs
+    };
+    const blob = new Blob([JSON.stringify(payload,null,2)],{type:"application/json"});
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    const date = localDateValue(new Date());
+    a.href=url; a.download=`Clair_Horizon_Sauvegarde_${date}.json`;
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(()=>URL.revokeObjectURL(url),1000);
+    updateDataHealth();
+    showToast("La sauvegarde complète a été créée.");
+  }
+
+  async function importBackup(file){
+    if(!file) return;
+    try{
+      const parsed = JSON.parse(await file.text());
+      const normalized = normalizeState(parsed.ideas ? parsed : {ideas:parsed});
+      if(!normalized) throw new Error("Format incorrect");
+      if(!confirm(`Restaurer ${normalized.ideas.length} envie(s) ? Les données actuelles seront remplacées.`)) return;
+      state=normalized; state.prefs=state.prefs||{}; state.prefs.lastRestoreAt=new Date().toISOString(); save({markChange:false}); closeModal("settingsModal");
+      showToast("La sauvegarde a été restaurée.");
+    }catch(e){
+      alert("Ce fichier ne semble pas être une sauvegarde Clair Horizon valide.");
+    }finally{
+      $("#importFile").value="";
+    }
+  }
+
+  document.addEventListener("click", e=>{
+    const nav = e.target.closest("[data-nav]");
+    if(nav){
+      navigate(nav.dataset.nav);
+      if(nav.dataset.setStatus){
+        $("#statusFilter").value=nav.dataset.setStatus;
+        renderIdeas();
+      }
+      return;
+    }
+
+    const close = e.target.closest("[data-close]");
+    if(close){closeModal(close.dataset.close);return;}
+
+    const todayTarget=e.target.closest("[data-today-id]");
+    if(todayTarget){showDetail(todayTarget.dataset.todayId);return;}
+
+    const action = e.target.closest("[data-action]");
+    if(action){
+      const idea = state.ideas.find(i=>i.id===action.dataset.id);
+      if(!idea) return;
+      if(action.dataset.action==="plan") openPlan(idea.id);
+      if(action.dataset.action==="edit"){closeModal("detailModal");openIdeaForm(idea);}
+      if(action.dataset.action==="chat") askChat(idea);
+      if(action.dataset.action==="search") searchExternal(idea);
+      if(action.dataset.action==="share") shareIdea(idea);
+      if(action.dataset.action==="map") openMap(idea);
+      if(action.dataset.action==="link") openExternal(safeUrl(idea.link));
+      if(action.dataset.action==="app-matin") openConnectedApp("matin",idea);
+      if(action.dataset.action==="app-photo") openConnectedApp("photo",idea);
+      if(action.dataset.action==="app-music") openConnectedApp("music",idea);
+      if(action.dataset.action==="live"){
+        $("#memoryForm").reset();
+        $("#memoryIdeaId").value=idea.id;
+        $("#memoryDate").value=localDateValue(new Date());
+        $("#memoryWith").value=idea.withWhom || "";
+        pendingMemoryImage=idea.imageData || "";
+        updatePhotoPreview("memoryPhotoPreview","removeMemoryPhotoBtn",pendingMemoryImage);
+        closeModal("detailModal"); openModal("memoryModal");
+      }
+      if(action.dataset.action==="soon"){
+        idea.status=idea.status==="soon"?"horizon":"soon";
+        if(idea.status==="horizon") idea.plannedAt="";
+        if(!save()) return; closeModal("detailModal");
+        showToast(idea.status==="soon"?"L’envie rejoint Bientôt.":"L’envie revient à l’horizon.");
+      }
+      if(action.dataset.action==="unplan"){
+        idea.plannedAt="";idea.status="horizon";if(!save()) return;closeModal("detailModal");showToast("La date est retirée. L’envie reste à l’horizon.");
+      }
+      if(action.dataset.action==="delete"){
+        if(confirm("Supprimer cette envie ?")){
+          state.ideas=state.ideas.filter(i=>i.id!==idea.id);if(save()) closeModal("detailModal");
+        }
+      }
+      return;
+    }
+
+    const openAdd=e.target.closest("[data-open-add]");
+    if(openAdd){openIdeaForm();return;}
+
+    const clearFilters=e.target.closest("[data-clear-filters]");
+    if(clearFilters){$("#searchInput").value="";$("#categoryFilter").value="";$("#statusFilter").value="";renderIdeas();return;}
+
+    const card = e.target.closest(".idea-card,.memory-card");
+    if(card){showDetail(card.dataset.id);return;}
+
+    const context = e.target.closest(".context-btn");
+    if(context){selectedContext=context.dataset.context;compose(selectedContext);return;}
+
+    const composeChat = e.target.closest("[data-compose-chat]");
+    if(composeChat){
+      try{askChat(JSON.parse(composeChat.dataset.composeChat));}catch(err){}
+      return;
+    }
+
+    if(e.target.classList.contains("modal")) closeModal(e.target.id);
+  });
+
+  $("#addBtn").addEventListener("click",()=>openIdeaForm());
+  $("#settingsBtn").addEventListener("click",()=>{
+    updateCounts();
+    $("#prefClairMatin").value=state.prefs?.clairMatinUrl||"";
+    $("#prefClairPhoto").value=state.prefs?.clairPhotoUrl||"";
+    $("#prefClairMusique").value=state.prefs?.clairMusiqueUrl||"";
+    updateDataHealth();
+    openModal("settingsModal");
+  });
+  $("#openVisionBtn").addEventListener("click",()=>{closeModal("settingsModal");openModal("visionModal");});
+  $("#saveConnectionsBtn").addEventListener("click",()=>{
+    state.prefs={
+      ...(state.prefs||{}),
+      clairMatinUrl:safeUrl($("#prefClairMatin").value),
+      clairPhotoUrl:safeUrl($("#prefClairPhoto").value),
+      clairMusiqueUrl:safeUrl($("#prefClairMusique").value)
+    };
+    if(save()) showToast("Les liens ont été enregistrés.");
+  });
+  $("#exportBtn").addEventListener("click",exportBackup);
+  $("#importBtn").addEventListener("click",()=>$("#importFile").click());
+  $("#importFile").addEventListener("change",e=>importBackup(e.target.files[0]));
+  $("#resetBtn").addEventListener("click",()=>{
+    if(confirm("Réinitialiser Clair Horizon et supprimer les données actuelles ?")){
+      state=freshSeed(); save(); closeModal("settingsModal"); navigate("homePage");
+      showToast("Clair Horizon a été réinitialisé.");
+    }
+  });
+  $("#composeBtn").addEventListener("click",()=>compose(selectedContext));
+  $("#broadenBtn").addEventListener("click",()=>openModal("broadenModal"));
+  $("#broadenForm").addEventListener("submit",e=>{
+    e.preventDefault();
+    const category=$("#broadenCategory").value;
+    const mood=$("#broadenMood").value;
+    const place=$("#broadenPlace").value.trim();
+    const liked=state.ideas.filter(i=>i.status==="lived" && i.feeling==="J’ai aimé").slice(0,5).map(i=>i.title);
+    const prompt=`Dans mon application Clair Horizon, je souhaite élargir mon horizon dans le domaine : ${category}. Ambiance recherchée : ${mood}.${place?` Autour de ${place}.`:""}${liked.length?` J’ai notamment aimé : ${liked.join(", ")}.`:""} Propose exactement trois pistes actuelles et différentes, avec une justification courte pour chacune. Vérifie les informations récentes utiles. Ne transforme pas la réponse en longue liste et n’ajoute rien automatiquement : je choisirai moi-même ce qui me tente.`;
+    closeModal("broadenModal");
+    const chatWindow=openExternal("https://chatgpt.com/");
+    copyPrompt(prompt).then(()=>showToast("Question copiée. Colle-la dans Chat.")).catch(()=>showToast("Chat est ouvert."));
+    return chatWindow;
+  });
+  $("#chooseIdeaPhotoBtn").addEventListener("click",()=>$("#ideaPhotoFile").click());
+  $("#ideaPhotoFile").addEventListener("change",async e=>{
+    try{pendingIdeaImage=await resizeImage(e.target.files[0]);updatePhotoPreview("ideaPhotoPreview","removeIdeaPhotoBtn",pendingIdeaImage);showToast("La photo est prête.");}
+    catch(err){showToast("Cette photo n’a pas pu être préparée.");}
+    e.target.value="";
+  });
+  $("#removeIdeaPhotoBtn").addEventListener("click",()=>{pendingIdeaImage="";updatePhotoPreview("ideaPhotoPreview","removeIdeaPhotoBtn","");});
+  $("#chooseMemoryPhotoBtn").addEventListener("click",()=>$("#memoryPhotoFile").click());
+  $("#memoryPhotoFile").addEventListener("change",async e=>{
+    try{pendingMemoryImage=await resizeImage(e.target.files[0]);updatePhotoPreview("memoryPhotoPreview","removeMemoryPhotoBtn",pendingMemoryImage);showToast("La photo du souvenir est prête.");}
+    catch(err){showToast("Cette photo n’a pas pu être préparée.");}
+    e.target.value="";
+  });
+  $("#removeMemoryPhotoBtn").addEventListener("click",()=>{pendingMemoryImage="";updatePhotoPreview("memoryPhotoPreview","removeMemoryPhotoBtn","");});
+  $("#inspireBtn").addEventListener("click",()=>{
+    const active=state.ideas.filter(i=>i.status!=="lived");
+    if(!active.length){showToast("Ajoute d’abord une envie.");return;}
+    showDetail(active[Math.floor(Math.random()*active.length)].id);
+  });
+  $("#findBtn").addEventListener("click",()=>navigate("ideasPage"));
+  $("#rechooseBtn").addEventListener("click",()=>{
+    navigate("ideasPage");
+    $("#statusFilter").value="soon";
+    renderIdeas();
+  });
+  $("#searchInput").addEventListener("input",renderIdeas);
+  $("#categoryFilter").addEventListener("change",renderIdeas);
+  $("#statusFilter").addEventListener("change",renderIdeas);
+
+  $("#ideaForm").addEventListener("submit",e=>{
+    e.preventDefault();
+    const title=$("#ideaTitle").value.trim();
+    if(!title)return;
+    const editId=$("#ideaEditId").value;
+    const values={
+      title,
+      category:$("#ideaCategory").value,
+      duration:$("#ideaDuration").value,
+      why:$("#ideaWhy").value.trim(),
+      place:$("#ideaPlace").value.trim(),
+      withWhom:$("#ideaWith").value,
+      moment:$("#ideaMoment").value.trim(),
+      link:safeUrl($("#ideaLink").value),
+      imageData:pendingIdeaImage
+    };
+    if(!editId){
+      const duplicate=state.ideas.find(i=>i.status!=="lived" && i.title.trim().toLowerCase()===title.toLowerCase());
+      if(duplicate && !confirm(`Une envie nommée « ${duplicate.title} » existe déjà. L’ajouter quand même ?`)) return;
+    }
+    if(editId){
+      const idea=state.ideas.find(i=>i.id===editId);
+      if(idea) Object.assign(idea,values,{updatedAt:Date.now()});
+    }else{
+      state.ideas.unshift({
+        id:crypto.randomUUID?crypto.randomUUID():String(Date.now()),
+        ...values, status:"horizon", createdAt:Date.now()
+      });
+    }
+    const saved=save();
+    if(!saved) return;
+    e.target.reset(); closeModal("addModal");
+    showToast(editId ? "L’envie a été mise à jour." : "L’envie est à l’horizon.");
+  });
+
+  $("#planForm").addEventListener("submit",e=>{
+    e.preventDefault();
+    planIdea($("#planIdeaId").value,$("#planDate").value,$("#planTime").value,$("#planDuration").value,$("#planCalendarTarget").value);
+    closeModal("planModal");
+  });
+
+  $("#memoryForm").addEventListener("submit",e=>{
+    e.preventDefault();
+    const idea=state.ideas.find(i=>i.id===$("#memoryIdeaId").value);
+    if(!idea)return;
+    idea.status="lived";
+    idea.memory=$("#memoryNote").value.trim();
+    idea.feeling=$("#memoryFeeling").value;
+    idea.livedDate=$("#memoryDate").value || localDateValue(new Date());
+    idea.memoryWith=$("#memoryWith").value.trim();
+    idea.memoryImageData=pendingMemoryImage;
+    idea.livedAt=new Date().toISOString();
+    if(!save()) return;
+    e.target.reset();closeModal("memoryModal");navigate("livedPage");
+    showToast("Un nouvel horizon est devenu un souvenir.");
+  });
+
+  renderAll();
+  window.addEventListener("pageshow",renderAll);
+
+  if("serviceWorker" in navigator){
+    window.addEventListener("load",async()=>{
+      const alreadyControlled = Boolean(navigator.serviceWorker.controller);
+      let refreshing = false;
+      if(alreadyControlled){
+        navigator.serviceWorker.addEventListener("controllerchange",()=>{
+          if(refreshing) return;
+          refreshing = true;
+          window.location.reload();
+        });
+      }
+      try{
+        const registration = await navigator.serviceWorker.register("./sw.js");
+        await registration.update();
+      }catch(e){}
+    });
+  }
+})();
+</script>
+</body>
+</html>
