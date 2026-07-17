@@ -1,7 +1,7 @@
 {
   "name": "Clair Horizon",
   "short_name": "Horizon",
-  "description": "Faire vivre ses envies au bon moment — V1.5 édition finale stabilisée.",
+  "description": "Faire vivre ses envies au bon moment — V1.7 stabilisée avec liaison directe vers Clair Matin.",
   "start_url": "./",
   "display": "standalone",
   "background_color": "#F3EEE6",
@@ -22,5 +22,5 @@
   "scope": "./",
   "lang": "fr-FR",
   "orientation": "portrait-primary",
-  "version": "1.5"
+  "version": "1.7"
 }
