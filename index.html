@@ -439,7 +439,7 @@
     .toast-action{border:0;background:rgba(255,255,255,.16);color:white;border-radius:999px;padding:7px 10px;font-weight:800;margin-left:9px;cursor:pointer}
 
 
-    /* V1.8 — mise en page et liaison directe avec Clair Matin */
+    /* V1.9 — liaison fiable avec Clair Matin par presse-papiers */
     .app{padding-left:16px;padding-right:16px;padding-bottom:calc(132px + var(--safe-bottom))}
     .toolbar{
       display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:9px;
@@ -498,7 +498,7 @@
     .detail-planned{display:grid;gap:5px;text-align:right}
     .detail-planned strong{color:var(--copper);font-weight:750}
 
-    /* V1.8 — confirmer simplement les moments passés */
+    /* V1.9 — confirmer simplement les moments passés */
     .after-review{
       display:grid;gap:12px;margin-top:13px;padding:15px;border-radius:21px;
       background:rgba(185,120,88,.08);border:1px solid rgba(185,120,88,.20);
@@ -896,7 +896,7 @@
     </div>
     <p class="subtle">Le visuel que tu as retenu est intégré au projet comme référence fondatrice de l’application.</p>
     <img class="vision" src="assets/vision-clair-horizon.png" alt="Concept visuel premium de Clair Horizon">
-    <div class="version">Clair Horizon V1.8 stabilisée</div>
+    <div class="version">Clair Horizon V1.9</div>
   </div>
 </div>
 
@@ -904,7 +904,7 @@
   <div class="sheet">
     <div class="sheet-handle"></div>
     <div class="sheet-head">
-      <div><div class="eyebrow">Clair Horizon</div><h2>Réglages et sauvegarde</h2><span class="final-badge">Liaison directe avec Clair Matin</span></div>
+      <div><div class="eyebrow">Clair Horizon</div><h2>Réglages et sauvegarde</h2><span class="final-badge">Liaison fiable avec Clair Matin</span></div>
       <button class="close" data-close="settingsModal">×</button>
     </div>
     <p class="subtle">Tes envies restent enregistrées sur cet appareil. Une sauvegarde régulière permet de les conserver en sécurité.</p>
@@ -931,7 +931,7 @@
       </section>
       <section class="settings-card">
         <h3>Mes applications Clair</h3>
-        <p><strong>Clair Matin est déjà relié.</strong> Une envie planifiée y est ajoutée ou mise à jour directement. Ouvre ensuite Clair Matin depuis son icône.</p>
+        <p><strong>Clair Horizon et Clair Matin travaillent maintenant ensemble de façon fiable.</strong> Dans une envie planifiée, touche « Préparer pour Clair Matin », puis ouvre Clair Matin et touche « Importer depuis Clair Horizon ».</p>
         <div class="field"><label>Adresse de Clair Photo</label><input id="prefClairPhoto" inputmode="url" placeholder="https://…"></div>
         <div class="field"><label>Adresse de Clair Musique</label><input id="prefClairMusique" inputmode="url" placeholder="https://…"></div>
         <button class="btn btn-outline" id="saveConnectionsBtn">Enregistrer ces deux liens</button>
@@ -947,7 +947,7 @@
         <button class="btn btn-outline danger" id="resetBtn">Réinitialiser l’application</button>
       </section>
     </div>
-    <div class="version-card"><strong>Clair Horizon V1.8 stabilisée</strong><span>Suivi après la date et liaison Clair Matin vérifiés<br>Données privées sur cet appareil</span></div>
+    <div class="version-card"><strong>Clair Horizon V1.9</strong><span>Liaison fiable avec Clair Matin par presse-papiers<br>Données privées sur cet appareil</span></div>
   </div>
 </div>
 
@@ -957,7 +957,7 @@
 (() => {
   "use strict";
 
-  const CLAIR_MATIN_STORAGE_KEY = "clairMatin_v5_4";
+  const CLAIR_MATIN_TRANSFER_PREFIX = "CLAIR_HORIZON_TASK:";
   const STORAGE_KEY = "clair_horizon_v1_8";
   const LEGACY_KEYS = ["clair_horizon_v1_7","clair_horizon_v1_6","clair_horizon_v1_5","clair_horizon_v1_4","clair_horizon_v1_3","clair_horizon_v1_2","clair_horizon_v1_1","clair_horizon_v1_0"];
   const seedIdeas = [
@@ -1324,7 +1324,7 @@
         <div class="idea-content">
           <div class="idea-top"><h4>${esc(idea.title)}</h4></div>
           <p>${esc(idea.why || "Une envie à laisser mûrir.")}</p>
-          ${isPlanned ? `<div class="planned-line"><span class="deadline-badge">${esc(deadlineLabel(idea))}</span><span class="planned-date">${esc(prettyPlannedRange(idea))}</span>${calendarLabel?`<span class="calendar-mark">${esc(calendarLabel)}</span>`:""}${idea.sentToClairMatinAt?`<span class="calendar-mark">Clair Matin ✓</span>`:""}</div>` : ""}
+          ${isPlanned ? `<div class="planned-line"><span class="deadline-badge">${esc(deadlineLabel(idea))}</span><span class="planned-date">${esc(prettyPlannedRange(idea))}</span>${calendarLabel?`<span class="calendar-mark">${esc(calendarLabel)}</span>`:""}${idea.sentToClairMatinAt?`<span class="calendar-mark">Prêt pour Clair Matin</span>`:""}</div>` : ""}
           ${extra.length ? `<div class="meta">${extra.map(x=>`<span>${esc(x)}</span>`).join("")}</div>` : ""}
         </div>
       </article>`;
@@ -1453,7 +1453,7 @@
         <div class="info-row"><span>Moment idéal</span><span>${esc(idea.moment || "Quand l’envie revient")}</span></div>
         <div class="info-row"><span>Avec</span><span>${esc(idea.withWhom || "Peu importe")}</span></div>
         <div class="info-row"><span>Lieu</span><span>${esc(idea.place || "Chez soi ou à préciser")}</span></div>
-        ${idea.status==="soon" && idea.plannedAt ? `<div class="info-row"><span>Prévu</span><span class="detail-planned"><strong>${esc(deadlineLabel(idea))}</strong><span>${esc(prettyPlannedRange(idea))}</span>${calendarTargetLabel(idea.plannedCalendarTarget)?`<span>${esc(calendarTargetLabel(idea.plannedCalendarTarget))}</span>`:""}${idea.sentToClairMatinAt?`<span>Clair Matin ✓</span>`:""}</span></div>` : ""}
+        ${idea.status==="soon" && idea.plannedAt ? `<div class="info-row"><span>Prévu</span><span class="detail-planned"><strong>${esc(deadlineLabel(idea))}</strong><span>${esc(prettyPlannedRange(idea))}</span>${calendarTargetLabel(idea.plannedCalendarTarget)?`<span>${esc(calendarTargetLabel(idea.plannedCalendarTarget))}</span>`:""}${idea.sentToClairMatinAt?`<span>Prêt pour Clair Matin</span>`:""}</span></div>` : ""}
         ${idea.status==="lived" && idea.livedDate ? `<div class="info-row"><span>Vécu le</span><span>${esc(prettyShortDate(idea.livedDate))}</span></div>` : ""}
         ${idea.status==="lived" && idea.memoryWith ? `<div class="info-row"><span>Avec</span><span>${esc(idea.memoryWith)}</span></div>` : ""}
       </div>
@@ -1618,7 +1618,7 @@
     const buttons=[];
     if(category==="photo" && prefs.clairPhotoUrl) buttons.push(`<button class="btn btn-outline" data-action="app-photo" data-id="${esc(idea.id)}">Ouvrir Clair Photo</button>`);
     if(category==="musique" && prefs.clairMusiqueUrl) buttons.push(`<button class="btn btn-outline" data-action="app-music" data-id="${esc(idea.id)}">Ouvrir Clair Musique</button>`);
-    if(idea.status==="soon" && idea.plannedAt) buttons.push(`<button class="btn btn-outline" data-action="app-matin" data-id="${esc(idea.id)}">${idea.sentToClairMatinAt?"Mettre à jour Clair Matin":"Ajouter à Clair Matin"}</button>`);
+    if(idea.status==="soon" && idea.plannedAt) buttons.push(`<button class="btn btn-outline" data-action="app-matin" data-id="${esc(idea.id)}">${idea.sentToClairMatinAt?"Recopier pour Clair Matin":"Préparer pour Clair Matin"}</button>`);
     return buttons.join("");
   }
 
@@ -1650,76 +1650,47 @@
     };
   }
 
-  function readClairMatinState(){
-    const parsed=JSON.parse(localStorage.getItem(CLAIR_MATIN_STORAGE_KEY)||'{"tasks":[]}');
-    const current=Array.isArray(parsed) ? {tasks:parsed} : parsed;
-    if(!current || typeof current!=="object") throw new Error("format");
-    if(!Array.isArray(current.tasks)) current.tasks=[];
-    return current;
-  }
-
-  function writeClairMatinState(current){
-    localStorage.setItem(CLAIR_MATIN_STORAGE_KEY,JSON.stringify(current));
-    const verification=JSON.parse(localStorage.getItem(CLAIR_MATIN_STORAGE_KEY)||'{"tasks":[]}');
-    if(!verification || !Array.isArray(verification.tasks)) throw new Error("write");
-    return verification;
-  }
-
-  function addIdeaDirectlyToClairMatin(idea,options={}){
-    if(!idea.plannedAt){showToast("Planifie d’abord une date.");return false;}
+  function clairMatinTransferText(idea,operation="upsert"){
     const task=clairMatinTaskFromIdea(idea);
+    const payload={
+      kind:"clair-horizon-task",
+      version:1,
+      operation,
+      exportedAt:new Date().toISOString(),
+      task
+    };
+    return CLAIR_MATIN_TRANSFER_PREFIX+encodeURIComponent(JSON.stringify(payload));
+  }
+
+  async function addIdeaDirectlyToClairMatin(idea,options={}){
+    if(!idea.plannedAt){if(!options.silent) showToast("Planifie d’abord une date.");return false;}
+    if(options.silent){
+      idea.sentToClairMatinAt="";
+      save();
+      return false;
+    }
     try{
-      const current=readClairMatinState();
-      const existingIndex=current.tasks.findIndex(t=>t && t.id===task.id);
-      const duplicateIndex=current.tasks.findIndex(t=>t && t.date===task.date && t.time===task.time && t.title===task.title);
-      let message="Ajouté directement à Clair Matin.";
-
-      if(existingIndex>=0){
-        const previous=current.tasks[existingIndex] || {};
-        const sameMoment=previous.date===task.date && previous.time===task.time && previous.title===task.title;
-        current.tasks[existingIndex]={...previous,...task,done:sameMoment?Boolean(previous.done):false};
-        message="Mis à jour dans Clair Matin.";
-      }else if(duplicateIndex>=0){
-        const previous=current.tasks[duplicateIndex] || {};
-        current.tasks[duplicateIndex]={...previous,...task,done:Boolean(previous.done)};
-        message="Déjà présent dans Clair Matin.";
-      }else{
-        current.tasks.push(task);
-      }
-
-      const verification=writeClairMatinState(current);
-      if(!verification.tasks.some(t=>t && t.id===task.id)) throw new Error("write");
+      await copyPrompt(clairMatinTransferText(idea,"upsert"));
       idea.sentToClairMatinAt=new Date().toISOString();
       if(!save()) return false;
-      if(!options.silent){showDetail(idea.id);showToast(message);}
+      showDetail(idea.id);
+      showToast("Préparé. Ouvre Clair Matin puis touche « Importer depuis Clair Horizon ».");
       return true;
     }catch(e){
-      const fallback=`${task.time?task.time.replace(":","h")+" · ":""}${task.title} — ${task.category}`;
-      copyPrompt(fallback).catch(()=>{});
-      if(!options.silent) showToast("Ajout impossible ici. Les informations sont copiées pour Clair Matin.");
+      showToast("La copie n’a pas été autorisée. Réessaie en touchant le bouton.");
       return false;
     }
   }
 
   function removeIdeaFromClairMatin(idea){
-    try{
-      const current=readClairMatinState();
-      const id=`horizon_${idea.id}`;
-      const next=current.tasks.filter(t=>t && t.id!==id);
-      if(next.length===current.tasks.length) return;
-      current.tasks=next;
-      writeClairMatinState(current);
-    }catch(e){}
+    // Les applications installées séparément sur iPhone ont des stockages isolés.
+    // On retire donc seulement l’indicateur local, sans prétendre modifier Clair Matin.
+    if(idea) idea.sentToClairMatinAt="";
   }
 
   function completeIdeaInClairMatin(idea){
-    try{
-      const current=readClairMatinState();
-      const task=current.tasks.find(t=>t && t.id===`horizon_${idea.id}`);
-      if(!task) return;
-      task.done=true;
-      writeClairMatinState(current);
-    }catch(e){}
+    // Le passage dans Vécu reste local à Clair Horizon.
+    if(idea) idea.sentToClairMatinAt="";
   }
   async function openConnectedApp(kind,idea){
     if(kind==="matin"){addIdeaDirectlyToClairMatin(idea);return;}
@@ -1867,7 +1838,7 @@
     state.prefs=state.prefs||{};
     state.prefs.calendarTarget=target;
     if(!save()) return false;
-    if(wasSentToClairMatin) addIdeaDirectlyToClairMatin(idea,{silent:true});
+    if(wasSentToClairMatin) idea.sentToClairMatinAt="";
     if(target==="google"){
       openExternal(url.toString());
       showToast("Le moment est planifié et prêt dans Google Agenda.");
