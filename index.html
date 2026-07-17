@@ -411,8 +411,6 @@
     .today-open strong{display:block;font-family:Georgia,"Times New Roman",serif;font-size:18px;font-weight:500;margin-bottom:4px}
     .today-open span{display:block;color:var(--muted);font-size:12px;line-height:1.4}
     .today-open .btn{padding:11px 14px;font-size:12px;border-radius:999px;white-space:nowrap}
-    .rechoose-line{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:11px;padding-top:11px;border-top:1px solid var(--line);font-size:11px;color:var(--muted);position:relative;z-index:1}
-    .rechoose-line button{border:0;background:none;color:var(--copper);font-weight:750;padding:5px;cursor:pointer}
     .calendar-choice{background:#F2EDE6;border:1px solid var(--line);border-radius:20px;padding:14px;margin-top:3px}
     .calendar-choice .small-note{margin-top:6px}
     .detail-actions .btn.full{grid-column:1/-1}
@@ -441,7 +439,7 @@
     .toast-action{border:0;background:rgba(255,255,255,.16);color:white;border-radius:999px;padding:7px 10px;font-weight:800;margin-left:9px;cursor:pointer}
 
 
-    /* V1.7 — liaison directe avec Clair Matin */
+    /* V1.8 — mise en page et liaison directe avec Clair Matin */
     .app{padding-left:16px;padding-right:16px;padding-bottom:calc(132px + var(--safe-bottom))}
     .toolbar{
       display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:9px;
@@ -499,6 +497,23 @@
     .plan-end-field .small-note{margin-top:7px}
     .detail-planned{display:grid;gap:5px;text-align:right}
     .detail-planned strong{color:var(--copper);font-weight:750}
+
+    /* V1.8 — confirmer simplement les moments passés */
+    .after-review{
+      display:grid;gap:12px;margin-top:13px;padding:15px;border-radius:21px;
+      background:rgba(185,120,88,.08);border:1px solid rgba(185,120,88,.20);
+      position:relative;z-index:1;
+    }
+    .after-review-copy{display:grid;gap:4px}
+    .after-review-kicker{font-size:10px;text-transform:uppercase;letter-spacing:.10em;font-weight:850;color:var(--copper)}
+    .after-review-copy strong{font-family:Georgia,"Times New Roman",serif;font-size:19px;line-height:1.2;font-weight:500}
+    .after-review-copy span:last-child{font-size:11.5px;line-height:1.4;color:var(--muted)}
+    .after-review-actions{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+    .after-review-actions button{min-height:44px;border-radius:14px;padding:9px 10px;font-size:12px;font-weight:800;cursor:pointer}
+    .after-review-lived{border:0;background:var(--ink);color:white}
+    .after-review-postpone{border:1px solid var(--line);background:rgba(255,255,255,.78);color:var(--ink)}
+    @media (max-width:370px){.after-review-actions{grid-template-columns:1fr}}
+
     @media (max-width:410px){
       #ideasList .idea-card{grid-template-columns:minmax(118px,38%) minmax(0,1fr)}
       #ideasList .idea-content{padding:16px 14px 15px}
@@ -556,9 +571,16 @@
           <span class="today-count" id="todayCount">0</span>
         </div>
         <div id="todayContent"></div>
-        <div class="rechoose-line hidden" id="rechooseLine">
-          <span id="rechooseText"></span>
-          <button type="button" id="rechooseBtn">Rechoisir</button>
+        <div class="after-review hidden" id="afterReviewPanel">
+          <div class="after-review-copy">
+            <span class="after-review-kicker">À confirmer</span>
+            <strong>Ce moment a-t-il été vécu&nbsp;?</strong>
+            <span id="afterReviewText"></span>
+          </div>
+          <div class="after-review-actions">
+            <button class="after-review-lived" type="button" id="afterReviewLivedBtn">Oui, ajouter à Vécu</button>
+            <button class="after-review-postpone" type="button" id="afterReviewPostponeBtn">Reporter</button>
+          </div>
         </div>
       </section>
 
@@ -874,7 +896,7 @@
     </div>
     <p class="subtle">Le visuel que tu as retenu est intégré au projet comme référence fondatrice de l’application.</p>
     <img class="vision" src="assets/vision-clair-horizon.png" alt="Concept visuel premium de Clair Horizon">
-    <div class="version">Clair Horizon V1.7 stabilisée</div>
+    <div class="version">Clair Horizon V1.8 stabilisée</div>
   </div>
 </div>
 
@@ -909,7 +931,7 @@
       </section>
       <section class="settings-card">
         <h3>Mes applications Clair</h3>
-        <p><strong>Clair Matin est déjà relié.</strong> Une envie planifiée peut y être ajoutée directement, sans adresse ni copier-coller.</p>
+        <p><strong>Clair Matin est déjà relié.</strong> Une envie planifiée y est ajoutée ou mise à jour directement. Ouvre ensuite Clair Matin depuis son icône.</p>
         <div class="field"><label>Adresse de Clair Photo</label><input id="prefClairPhoto" inputmode="url" placeholder="https://…"></div>
         <div class="field"><label>Adresse de Clair Musique</label><input id="prefClairMusique" inputmode="url" placeholder="https://…"></div>
         <button class="btn btn-outline" id="saveConnectionsBtn">Enregistrer ces deux liens</button>
@@ -925,7 +947,7 @@
         <button class="btn btn-outline danger" id="resetBtn">Réinitialiser l’application</button>
       </section>
     </div>
-    <div class="version-card"><strong>Clair Horizon V1.7 stabilisée</strong><span>Liaison directe vérifiée avec Clair Matin<br>Données privées sur cet appareil</span></div>
+    <div class="version-card"><strong>Clair Horizon V1.8 stabilisée</strong><span>Suivi après la date et liaison Clair Matin vérifiés<br>Données privées sur cet appareil</span></div>
   </div>
 </div>
 
@@ -935,10 +957,9 @@
 (() => {
   "use strict";
 
-  const CLAIR_MATIN_URL = "https://ferdinand373.github.io/clair-matin/";
   const CLAIR_MATIN_STORAGE_KEY = "clairMatin_v5_4";
-  const STORAGE_KEY = "clair_horizon_v1_7";
-  const LEGACY_KEYS = ["clair_horizon_v1_6","clair_horizon_v1_5","clair_horizon_v1_4","clair_horizon_v1_3","clair_horizon_v1_2","clair_horizon_v1_1","clair_horizon_v1_0"];
+  const STORAGE_KEY = "clair_horizon_v1_8";
+  const LEGACY_KEYS = ["clair_horizon_v1_7","clair_horizon_v1_6","clair_horizon_v1_5","clair_horizon_v1_4","clair_horizon_v1_3","clair_horizon_v1_2","clair_horizon_v1_1","clair_horizon_v1_0"];
   const seedIdeas = [
     {
       id: crypto.randomUUID ? crypto.randomUUID() : String(Date.now()+1),
@@ -1182,6 +1203,12 @@
     return Number.isNaN(date.getTime()) ? plannedDayKey(idea) : localDateValue(date);
   }
 
+  function plannedReferenceDate(idea){
+    const value=idea?.plannedEndAt || idea?.plannedAt || "";
+    const date=value ? new Date(value) : null;
+    return date && !Number.isNaN(date.getTime()) ? localDateValue(date) : localDateValue(new Date());
+  }
+
   function ideaSpansDay(idea,dayKey){
     const start=plannedDayKey(idea);
     const end=plannedEndDayKey(idea);
@@ -1307,11 +1334,13 @@
     const todayKey=localDateValue(new Date());
     const planned=state.ideas.filter(i=>i.status==="soon" && i.plannedAt);
     const todayItems=planned.filter(i=>ideaSpansDay(i,todayKey)).sort((a,b)=>String(a.plannedAt).localeCompare(String(b.plannedAt)));
-    const overdue=planned.filter(i=>plannedEndDayKey(i) && plannedEndDayKey(i)<todayKey);
+    const overdue=planned
+      .filter(i=>plannedEndDayKey(i) && plannedEndDayKey(i)<todayKey)
+      .sort((a,b)=>String(b.plannedEndAt||b.plannedAt).localeCompare(String(a.plannedEndAt||a.plannedAt)));
     const title=$("#todayPanelTitle");
     const count=$("#todayCount");
     const content=$("#todayContent");
-    const rechoose=$("#rechooseLine");
+    const reviewPanel=$("#afterReviewPanel");
     count.textContent=String(todayItems.length);
     title.textContent=todayItems.length ? (todayItems.length===1 ? "Un beau moment est prévu" : `${todayItems.length} beaux moments sont prévus`) : "Une journée encore ouverte";
     if(todayItems.length){
@@ -1329,12 +1358,14 @@
           <button class="btn btn-outline" type="button" data-today-id="${esc(suggestion.id)}">Voir</button>
         </div>` : `<div class="today-open"><div><strong>Rien n’est imposé.</strong><span>La journée peut aussi rester simplement ouverte.</span></div></div>`;
     }
-    rechoose.classList.toggle("hidden",!overdue.length);
+    reviewPanel.classList.toggle("hidden",!overdue.length);
+    reviewPanel.dataset.ideaId=overdue[0]?.id || "";
     if(overdue.length){
-      $("#rechooseText").textContent=overdue.length===1 ? "Une envie passée peut être rechoisie, sans retard." : `${overdue.length} envies passées peuvent être rechoisies, sans retard.`;
+      const idea=overdue[0];
+      const remaining=overdue.length-1;
+      $("#afterReviewText").textContent=`${idea.title} · prévu ${prettyPlannedRange(idea)}${remaining?` · puis ${remaining} autre${remaining>1?"s":""} moment${remaining>1?"s":""} à confirmer`:""}.`;
     }
   }
-
   function renderHome(){
     const todayKey=localDateValue(new Date());
     const soon = state.ideas
@@ -1587,7 +1618,7 @@
     const buttons=[];
     if(category==="photo" && prefs.clairPhotoUrl) buttons.push(`<button class="btn btn-outline" data-action="app-photo" data-id="${esc(idea.id)}">Ouvrir Clair Photo</button>`);
     if(category==="musique" && prefs.clairMusiqueUrl) buttons.push(`<button class="btn btn-outline" data-action="app-music" data-id="${esc(idea.id)}">Ouvrir Clair Musique</button>`);
-    if(idea.status==="soon" && idea.plannedAt) buttons.push(`<button class="btn btn-outline" data-action="app-matin" data-id="${esc(idea.id)}">${idea.sentToClairMatinAt?"Ouvrir dans Clair Matin":"Ajouter à Clair Matin"}</button>`);
+    if(idea.status==="soon" && idea.plannedAt) buttons.push(`<button class="btn btn-outline" data-action="app-matin" data-id="${esc(idea.id)}">${idea.sentToClairMatinAt?"Mettre à jour Clair Matin":"Ajouter à Clair Matin"}</button>`);
     return buttons.join("");
   }
 
@@ -1619,15 +1650,26 @@
     };
   }
 
-  function addIdeaDirectlyToClairMatin(idea){
-    if(!idea.plannedAt){showToast("Planifie d’abord une date.");return;}
+  function readClairMatinState(){
+    const parsed=JSON.parse(localStorage.getItem(CLAIR_MATIN_STORAGE_KEY)||'{"tasks":[]}');
+    const current=Array.isArray(parsed) ? {tasks:parsed} : parsed;
+    if(!current || typeof current!=="object") throw new Error("format");
+    if(!Array.isArray(current.tasks)) current.tasks=[];
+    return current;
+  }
+
+  function writeClairMatinState(current){
+    localStorage.setItem(CLAIR_MATIN_STORAGE_KEY,JSON.stringify(current));
+    const verification=JSON.parse(localStorage.getItem(CLAIR_MATIN_STORAGE_KEY)||'{"tasks":[]}');
+    if(!verification || !Array.isArray(verification.tasks)) throw new Error("write");
+    return verification;
+  }
+
+  function addIdeaDirectlyToClairMatin(idea,options={}){
+    if(!idea.plannedAt){showToast("Planifie d’abord une date.");return false;}
     const task=clairMatinTaskFromIdea(idea);
     try{
-      const parsed=JSON.parse(localStorage.getItem(CLAIR_MATIN_STORAGE_KEY)||'{"tasks":[]}');
-      const current=Array.isArray(parsed) ? {tasks:parsed} : parsed;
-      if(!current || typeof current!=="object") throw new Error("format");
-      if(!Array.isArray(current.tasks)) current.tasks=[];
-
+      const current=readClairMatinState();
       const existingIndex=current.tasks.findIndex(t=>t && t.id===task.id);
       const duplicateIndex=current.tasks.findIndex(t=>t && t.date===task.date && t.time===task.time && t.title===task.title);
       let message="Ajouté directement à Clair Matin.";
@@ -1645,23 +1687,40 @@
         current.tasks.push(task);
       }
 
-      localStorage.setItem(CLAIR_MATIN_STORAGE_KEY,JSON.stringify(current));
-      const verification=JSON.parse(localStorage.getItem(CLAIR_MATIN_STORAGE_KEY)||'{"tasks":[]}');
-      if(!Array.isArray(verification.tasks) || !verification.tasks.some(t=>t && t.id===task.id)) throw new Error("write");
-
+      const verification=writeClairMatinState(current);
+      if(!verification.tasks.some(t=>t && t.id===task.id)) throw new Error("write");
       idea.sentToClairMatinAt=new Date().toISOString();
-      if(!save()) return;
-      showDetail(idea.id);
-      showToast(message);
-      openExternal(CLAIR_MATIN_URL);
+      if(!save()) return false;
+      if(!options.silent){showDetail(idea.id);showToast(message);}
+      return true;
     }catch(e){
       const fallback=`${task.time?task.time.replace(":","h")+" · ":""}${task.title} — ${task.category}`;
       copyPrompt(fallback).catch(()=>{});
-      showToast("Clair Matin s’ouvre. Les informations sont copiées.");
-      openExternal(CLAIR_MATIN_URL);
+      if(!options.silent) showToast("Ajout impossible ici. Les informations sont copiées pour Clair Matin.");
+      return false;
     }
   }
 
+  function removeIdeaFromClairMatin(idea){
+    try{
+      const current=readClairMatinState();
+      const id=`horizon_${idea.id}`;
+      const next=current.tasks.filter(t=>t && t.id!==id);
+      if(next.length===current.tasks.length) return;
+      current.tasks=next;
+      writeClairMatinState(current);
+    }catch(e){}
+  }
+
+  function completeIdeaInClairMatin(idea){
+    try{
+      const current=readClairMatinState();
+      const task=current.tasks.find(t=>t && t.id===`horizon_${idea.id}`);
+      if(!task) return;
+      task.done=true;
+      writeClairMatinState(current);
+    }catch(e){}
+  }
   async function openConnectedApp(kind,idea){
     if(kind==="matin"){addIdeaDirectlyToClairMatin(idea);return;}
     const prefs=state.prefs||{};
@@ -1687,6 +1746,18 @@
     openExternal(`https://maps.apple.com/?q=${encodeURIComponent(idea.place)}`);
   }
 
+  function openMemoryForIdea(idea,usePlannedDate=false){
+    if(!idea) return;
+    $("#memoryForm").reset();
+    $("#memoryIdeaId").value=idea.id;
+    $("#memoryDate").value=usePlannedDate ? plannedReferenceDate(idea) : localDateValue(new Date());
+    $("#memoryWith").value=idea.withWhom || "";
+    pendingMemoryImage=idea.imageData || "";
+    updatePhotoPreview("memoryPhotoPreview","removeMemoryPhotoBtn",pendingMemoryImage);
+    closeModal("detailModal");
+    openModal("memoryModal");
+  }
+
   function setPlanEndDateVisibility(){
     const multi=$("#planDuration").value==="multi";
     $("#planEndDateField").classList.toggle("hidden",!multi);
@@ -1698,17 +1769,31 @@
     }
   }
 
-  function openPlan(id){
+  function openPlan(id,options={}){
     const idea = state.ideas.find(i=>i.id===id); if(!idea)return;
     $("#planIdeaId").value=id;
-    const suggested = idea.plannedAt ? new Date(idea.plannedAt) : new Date(Date.now()+86400000);
+    const original=idea.plannedAt ? new Date(idea.plannedAt) : null;
+    const now=new Date();
+    let suggested=original && !Number.isNaN(original.getTime()) ? new Date(original) : new Date(Date.now()+86400000);
+    if(options.future && localDateValue(suggested)<=localDateValue(now)){
+      const hour=original && !Number.isNaN(original.getTime()) ? original.getHours() : 9;
+      const minute=original && !Number.isNaN(original.getTime()) ? original.getMinutes() : 0;
+      suggested=new Date(now.getFullYear(),now.getMonth(),now.getDate()+1,hour,minute,0,0);
+    }
     $("#planDate").value = localDateValue(suggested);
     $("#planTime").value = `${String(suggested.getHours()).padStart(2,"0")}:${String(suggested.getMinutes()).padStart(2,"0")}`;
     const inferredDuration=idea.plannedDurationChoice || (idea.duration==="Plusieurs jours" ? "multi" : idea.duration==="Une journée" ? "480" : idea.duration==="Demi-journée" ? "240" : idea.duration==="1 heure" ? "60" : "180");
     $("#planDuration").value=["60","120","180","240","480","multi"].includes(inferredDuration) ? inferredDuration : "180";
     if(idea.plannedEndAt){
       const end=new Date(idea.plannedEndAt);
-      $("#planEndDate").value=Number.isNaN(end.getTime()) ? "" : localDateValue(end);
+      if(options.future && original && !Number.isNaN(original.getTime()) && !Number.isNaN(end.getTime())){
+        const days=Math.max(1,Math.round((new Date(end.getFullYear(),end.getMonth(),end.getDate())-new Date(original.getFullYear(),original.getMonth(),original.getDate()))/86400000));
+        const shifted=new Date(`${localDateValue(suggested)}T12:00:00`);
+        shifted.setDate(shifted.getDate()+days);
+        $("#planEndDate").value=localDateValue(shifted);
+      }else{
+        $("#planEndDate").value=Number.isNaN(end.getTime()) ? "" : localDateValue(end);
+      }
     }else{
       $("#planEndDate").value="";
     }
@@ -1717,7 +1802,6 @@
     closeModal("detailModal");
     openModal("planModal");
   }
-
   function icsEscape(value=""){
     return String(value)
       .replace(/\\/g,"\\\\")
@@ -1746,6 +1830,7 @@
 
   function planIdea(id,dateStr,timeStr,duration,target="none",endDateStr=""){
     const idea = state.ideas.find(i=>i.id===id); if(!idea)return false;
+    const wasSentToClairMatin=Boolean(idea.sentToClairMatinAt);
     const start = new Date(`${dateStr}T${timeStr}:00`);
     if(Number.isNaN(start.getTime())){
       showToast("La date ou l’heure n’est pas valide.");
@@ -1782,6 +1867,7 @@
     state.prefs=state.prefs||{};
     state.prefs.calendarTarget=target;
     if(!save()) return false;
+    if(wasSentToClairMatin) addIdeaDirectlyToClairMatin(idea,{silent:true});
     if(target==="google"){
       openExternal(url.toString());
       showToast("Le moment est planifié et prêt dans Google Agenda.");
@@ -1822,7 +1908,7 @@
     save({markChange:false});
     const payload = {
       app: "Clair Horizon",
-      version: "1.7",
+      version: "1.8",
       exportedAt: state.prefs.lastBackupAt,
       ideas: state.ideas,
       prefs: state.prefs
@@ -1885,27 +1971,19 @@
       if(action.dataset.action==="app-matin") openConnectedApp("matin",idea);
       if(action.dataset.action==="app-photo") openConnectedApp("photo",idea);
       if(action.dataset.action==="app-music") openConnectedApp("music",idea);
-      if(action.dataset.action==="live"){
-        $("#memoryForm").reset();
-        $("#memoryIdeaId").value=idea.id;
-        $("#memoryDate").value=localDateValue(new Date());
-        $("#memoryWith").value=idea.withWhom || "";
-        pendingMemoryImage=idea.imageData || "";
-        updatePhotoPreview("memoryPhotoPreview","removeMemoryPhotoBtn",pendingMemoryImage);
-        closeModal("detailModal"); openModal("memoryModal");
-      }
+      if(action.dataset.action==="live") openMemoryForIdea(idea,false);
       if(action.dataset.action==="soon"){
         idea.status=idea.status==="soon"?"horizon":"soon";
-        if(idea.status==="horizon"){idea.plannedAt="";idea.plannedEndAt="";idea.plannedDurationChoice="";idea.plannedCalendarTarget="none";idea.sentToClairMatinAt="";}
+        if(idea.status==="horizon"){removeIdeaFromClairMatin(idea);idea.plannedAt="";idea.plannedEndAt="";idea.plannedDurationChoice="";idea.plannedCalendarTarget="none";idea.sentToClairMatinAt="";}
         if(!save()) return; closeModal("detailModal");
         showToast(idea.status==="soon"?"L’envie rejoint Bientôt.":"L’envie revient à l’horizon.");
       }
       if(action.dataset.action==="unplan"){
-        idea.plannedAt="";idea.plannedEndAt="";idea.plannedDurationChoice="";idea.plannedCalendarTarget="none";idea.sentToClairMatinAt="";idea.status="horizon";if(!save()) return;closeModal("detailModal");showToast("La date est retirée. L’envie reste à l’horizon.");
+        removeIdeaFromClairMatin(idea);idea.plannedAt="";idea.plannedEndAt="";idea.plannedDurationChoice="";idea.plannedCalendarTarget="none";idea.sentToClairMatinAt="";idea.status="horizon";if(!save()) return;closeModal("detailModal");showToast("La date est retirée. L’envie reste à l’horizon.");
       }
       if(action.dataset.action==="delete"){
         if(confirm("Supprimer cette envie ?")){
-          state.ideas=state.ideas.filter(i=>i.id!==idea.id);if(save()) closeModal("detailModal");
+          removeIdeaFromClairMatin(idea);state.ideas=state.ideas.filter(i=>i.id!==idea.id);if(save()) closeModal("detailModal");
         }
       }
       return;
@@ -1992,10 +2070,13 @@
     showDetail(active[Math.floor(Math.random()*active.length)].id);
   });
   $("#findBtn").addEventListener("click",()=>navigate("ideasPage"));
-  $("#rechooseBtn").addEventListener("click",()=>{
-    navigate("ideasPage");
-    $("#statusFilter").value="soon";
-    renderIdeas();
+  $("#afterReviewLivedBtn").addEventListener("click",()=>{
+    const idea=state.ideas.find(i=>i.id===$("#afterReviewPanel").dataset.ideaId);
+    if(idea) openMemoryForIdea(idea,true);
+  });
+  $("#afterReviewPostponeBtn").addEventListener("click",()=>{
+    const idea=state.ideas.find(i=>i.id===$("#afterReviewPanel").dataset.ideaId);
+    if(idea) openPlan(idea.id,{future:true});
   });
   $("#searchInput").addEventListener("input",renderIdeas);
   $("#categoryFilter").addEventListener("change",renderIdeas);
@@ -2055,6 +2136,7 @@
     idea.memoryWith=$("#memoryWith").value.trim();
     idea.memoryImageData=pendingMemoryImage;
     idea.livedAt=new Date().toISOString();
+    completeIdeaInClairMatin(idea);
     if(!save()) return;
     e.target.reset();closeModal("memoryModal");navigate("livedPage");
     showToast("Un nouvel horizon est devenu un souvenir.");

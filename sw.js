@@ -1,4 +1,4 @@
-const CACHE = "clair-horizon-v1-7-stable-2";
+const CACHE = "clair-horizon-v1-8-stable-1";
 const CACHE_PREFIX = "clair-horizon-";
 const ASSETS = [
   "./",
