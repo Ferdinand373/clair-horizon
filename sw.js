@@ -1,9 +1,10 @@
-const CACHE = "clair-horizon-v1-9-clair-sync-1-0";
+const CACHE = "clair-horizon-v1-9-projects-1-0";
 const CACHE_PREFIX = "clair-horizon-";
 const ASSETS = [
   "./",
   "./index.html",
   "./manifest.json",
+  "./horizon-projects.js",
   "./clair-sync.js",
   "./assets/icon-192.png",
   "./assets/icon-512.png",
@@ -17,7 +18,9 @@ const ASSETS = [
 async function injectClairSync(response){
   if(!response) return response;
   const text=await response.text();
-  const injected=text.includes('src="./clair-sync.js"')?text:text.replace("</body>",'<script src="./clair-sync.js"></script></body>');
+  let injected=text;
+  if(!injected.includes('src="./horizon-projects.js"')) injected=injected.replace("</body>",'<script src="./horizon-projects.js"></script></body>');
+  if(!injected.includes('src="./clair-sync.js"')) injected=injected.replace("</body>",'<script src="./clair-sync.js"></script></body>');
   const headers=new Headers(response.headers);
   headers.delete("content-length");
   headers.delete("content-encoding");

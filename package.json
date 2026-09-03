@@ -1,0 +1,10 @@
+{
+  "name": "clair-horizon",
+  "version": "1.9.0",
+  "private": true,
+  "scripts": {
+    "test": "node --test",
+    "lint": "node scripts/lint.js",
+    "build": "node scripts/build.js"
+  }
+}

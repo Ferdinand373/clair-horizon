@@ -6,6 +6,7 @@ const SUPABASE_URL='https://ryyewskgfgysfubesdsj.supabase.co';
 const SUPABASE_KEY='sb_publishable_T9Dmg9VKTdMFdCuLVxD54w_7GeH3Q6S';
 const APP_ID='clair-horizon';
 const DATA_KEY='clair-horizon.state';
+const PROJECTS_DATA_KEY='projects';
 const STORAGE_KEY='clair_horizon_v1_8';
 const LEGACY_KEYS=['clair_horizon_v1_7','clair_horizon_v1_6','clair_horizon_v1_5','clair_horizon_v1_4','clair_horizon_v1_3','clair_horizon_v1_2','clair_horizon_v1_1','clair_horizon_v1_0'];
 const META_KEY='clairSync.horizon.meta.v1';
@@ -184,6 +185,11 @@ async function pushRemote(row,state){
   },{onConflict:'user_id,app_id,data_key'});
   if(r.error) throw r.error;
 }
+async function pushProjectsRemote(state){
+  const publisher=window.ClairHorizonProjects;
+  if(!publisher||publisher.DATA_KEY!==PROJECTS_DATA_KEY||typeof publisher.publishProjects!=='function') throw new Error('Publication Horizon indisponible');
+  return publisher.publishProjects({client,expectedUserId:user.id,state});
+}
 async function syncNow(reason='auto'){
   if(syncing||!user||!navigator.onLine) return;
   syncing=true;setBadge('Clair Sync…','wait');
@@ -218,6 +224,7 @@ async function syncNow(reason='auto'){
     const remoteNeedsUpdate=!row||chosenHash!==remoteHash;
     if(localNeedsUpdate) writeLocal(chosen);
     if(remoteNeedsUpdate) await pushRemote(row,chosen);
+    await pushProjectsRemote(chosen);
 
     setMeta({lastSyncedHash:chosenHash,remoteRevision:(row?.revision||0)+(remoteNeedsUpdate?1:0),lastSyncAt:Date.now(),localChangedAt:0});
     lastObservedHash=hash(readLocal());setBadge('Clair Sync ✓');
