@@ -227,6 +227,13 @@
     }
     .sheet .close{border:0;background:#EEE8E0;width:42px;height:42px;border-radius:50%;font-size:23px;cursor:pointer}
     .form-grid{display:grid;gap:13px;margin-top:18px}
+    .creator-line{font-size:13px;line-height:1.5;color:var(--muted);margin:5px 0 8px;overflow-wrap:anywhere}
+    .idea-content,.memory-card>div,.sheet-head>div,.two>.field{min-width:0}
+    .idea-top h4,.memory-card h4,.sheet-head h2,.experience-line,.info-row span{overflow-wrap:anywhere}
+    .field input,.field textarea,.field select{font-size:16px}
+    .field select{max-width:100%}
+    .sheet-head .close{min-width:44px;min-height:44px;flex-shrink:0;align-self:flex-start}
+    #categoryFilter{max-width:100%;min-height:44px}
     .field label{display:block;font-size:12px;font-weight:800;letter-spacing:.04em;margin:0 0 7px;color:#5E6464}
     .field input,.field textarea,.field select{
       width:100%;border:1px solid var(--line);background:white;border-radius:17px;padding:14px 15px;color:var(--ink);outline:none;
@@ -635,6 +642,10 @@
           <strong>Inspire-moi</strong>
           <span>Une envie oubliée, juste pour voir.</span>
         </button>
+        <button class="feature-card wide" id="cultureBtn">
+          <strong>Livres, cinéma &amp; culture</strong>
+          <span>Les œuvres et les découvertes qui me tentent.</span>
+        </button>
         <button class="feature-card wide" id="broadenBtn">
           <strong>Élargir mon horizon</strong>
           <span>Trois pistes nouvelles, choisies avec mesure.</span>
@@ -644,11 +655,12 @@
 
     <section class="page" id="ideasPage">
       <div class="eyebrow">Mes curiosités</div>
-      <h2 class="intro">Tout ce qui m’a donné envie.</h2>
+      <h2 class="intro" id="ideasHeading">Tout ce qui m’a donné envie.</h2>
       <div class="toolbar">
-        <input class="search" id="searchInput" type="search" placeholder="Rechercher une envie…">
+        <input class="search" id="searchInput" type="search" aria-label="Rechercher par titre, auteur, réalisateur ou artiste" placeholder="Titre, auteur, réalisateur, artiste…">
         <select id="categoryFilter" aria-label="Filtrer par catégorie">
           <option value="">Catégories</option>
+          <option value="culture">Culture</option>
           <option>Livre</option><option>Film</option><option>Série</option><option>Documentaire</option><option>Cinéma</option>
           <option>Podcast</option><option>Musique</option><option>Restaurant</option><option>Exposition</option><option>Concert</option>
           <option>Spectacle</option><option>Balade</option><option>Photo</option><option>Voyage</option><option>Week-end</option>
@@ -707,12 +719,13 @@
       </div>
       <div class="two">
         <div class="field">
-          <label for="ideaCategory">Catégorie</label>
+          <label for="ideaCategory">Type / catégorie (facultatif)</label>
           <select id="ideaCategory">
+            <option value="" selected>À préciser</option>
             <option>Livre</option><option>Film</option><option>Série</option><option>Documentaire</option><option>Cinéma</option>
             <option>Podcast</option><option>Musique</option><option>Restaurant</option><option>Exposition</option><option>Concert</option>
             <option>Spectacle</option><option>Balade</option><option>Photo</option><option>Voyage</option><option>Week-end</option>
-            <option selected>Autre</option>
+            <option>Autre</option>
           </select>
         </div>
         <div class="field">
@@ -723,8 +736,12 @@
           </select>
         </div>
       </div>
+      <div class="field" id="ideaCreatorField">
+        <label for="ideaCreator" id="ideaCreatorLabel">Artiste / créateur (facultatif)</label>
+        <input id="ideaCreator" placeholder="Nom, si je le connais">
+      </div>
       <div class="field">
-        <label for="ideaWhy">Pourquoi cela me tente</label>
+        <label for="ideaWhy">Pourquoi cela me tente ?</label>
         <textarea id="ideaWhy" placeholder="Une atmosphère, une recommandation, une lumière…"></textarea>
       </div>
       <div class="two">
@@ -896,7 +913,7 @@
     </div>
     <p class="subtle">Le visuel que tu as retenu est intégré au projet comme référence fondatrice de l’application.</p>
     <img class="vision" src="assets/vision-clair-horizon.png" alt="Concept visuel premium de Clair Horizon">
-    <div class="version">Clair Horizon V1.9</div>
+    <div class="version">Clair Horizon V1.9.1</div>
   </div>
 </div>
 
@@ -947,7 +964,7 @@
         <button class="btn btn-outline danger" id="resetBtn">Réinitialiser l’application</button>
       </section>
     </div>
-    <div class="version-card"><strong>Clair Horizon V1.9</strong><span>Liaison fiable avec Clair Matin par presse-papiers<br>Données privées sur cet appareil</span></div>
+    <div class="version-card"><strong>Clair Horizon V1.9.1</strong><span>Liaison fiable avec Clair Matin par presse-papiers<br>Données privées sur cet appareil</span></div>
   </div>
 </div>
 
@@ -1036,9 +1053,11 @@
     if(!candidate || !Array.isArray(candidate.ideas)) return null;
     return {
       ideas: candidate.ideas.filter(Boolean).map(i=>({
+        ...i,
         id: i.id || (crypto.randomUUID ? crypto.randomUUID() : String(Date.now()+Math.random())),
         title: i.title || "Envie sans titre",
-        category: i.category || "Autre",
+        category: i.category ?? "Autre",
+        creator: typeof i.creator === "string" ? i.creator : "",
         why: i.why || "",
         place: i.place || "",
         duration: i.duration || "",
@@ -1047,7 +1066,7 @@
         link: i.link || "",
         imageData: i.imageData || "",
         status: ["horizon","soon","lived"].includes(i.status) ? i.status : "horizon",
-        createdAt: i.createdAt || Date.now(),
+        createdAt: i.createdAt ?? Date.now(),
         plannedAt: i.plannedAt || "",
         plannedEndAt: i.plannedEndAt || "",
         plannedDurationChoice: i.plannedDurationChoice || "",
@@ -1061,6 +1080,7 @@
         feeling: i.feeling || ""
       })),
       prefs: {
+        ...candidate.prefs,
         clairMatinUrl: safePref(candidate.prefs?.clairMatinUrl),
         clairPhotoUrl: safePref(candidate.prefs?.clairPhotoUrl),
         clairMusiqueUrl: safePref(candidate.prefs?.clairMusiqueUrl),
@@ -1309,6 +1329,24 @@
     renderAll();
   }
 
+  const CULTURE_CATEGORIES = new Set(["Livre","Film","Série","Documentaire","Cinéma","Spectacle","Concert","Exposition","Podcast","Musique","Autre"]);
+
+  function creatorLabel(category){
+    if(category === "Livre") return "Auteur";
+    if(["Film","Documentaire","Cinéma"].includes(category)) return "Réalisateur";
+    return "Artiste / créateur";
+  }
+
+  function updateCreatorField(){
+    const category = $("#ideaCategory").value;
+    $("#ideaCreatorLabel").textContent = `${creatorLabel(category)} (facultatif)`;
+    $("#ideaCreatorField").classList.toggle("hidden", Boolean(category) && !CULTURE_CATEGORIES.has(category));
+  }
+
+  function creatorLine(idea){
+    return idea.creator ? `<div class="creator-line">${esc(creatorLabel(idea.category))} · ${esc(idea.creator)}</div>` : "";
+  }
+
   function ideaCard(idea){
     const extra = [idea.duration,idea.place,idea.withWhom].filter(Boolean);
     const visual=visualForIdea(idea);
@@ -1318,11 +1356,12 @@
     return `
       <article class="idea-card" data-id="${esc(idea.id)}" style="--idea-image:url('${esc(visual.url)}');--idea-position:${esc(visual.position)}">
         <div class="idea-visual">
-          <span class="pill">${esc(idea.category)}</span>
+          <span class="pill">${esc(idea.category || "Autre")}</span>
           <span class="status-mark ${mark.className}" aria-label="${esc(mark.label)}" title="${esc(mark.label)}">${mark.symbol}</span>
         </div>
         <div class="idea-content">
           <div class="idea-top"><h4>${esc(idea.title)}</h4></div>
+          ${creatorLine(idea)}
           <p>${esc(idea.why || "Une envie à laisser mûrir.")}</p>
           ${isPlanned ? `<div class="planned-line"><span class="deadline-badge">${esc(deadlineLabel(idea))}</span><span class="planned-date">${esc(prettyPlannedRange(idea))}</span>${calendarLabel?`<span class="calendar-mark">${esc(calendarLabel)}</span>`:""}${idea.sentToClairMatinAt?`<span class="calendar-mark">Prêt pour Clair Matin</span>`:""}</div>` : ""}
           ${extra.length ? `<div class="meta">${extra.map(x=>`<span>${esc(x)}</span>`).join("")}</div>` : ""}
@@ -1386,9 +1425,11 @@
     const cat = $("#categoryFilter")?.value || "";
     const status = $("#statusFilter")?.value || "";
     let ideas = state.ideas.filter(i=>i.status!=="lived");
-    if(term) ideas = ideas.filter(i=>[i.title,i.category,i.why,i.place,i.moment,i.link].join(" ").toLowerCase().includes(term));
-    if(cat) ideas = ideas.filter(i=>i.category===cat);
+    const searchText = value=>String(value || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+    if(term) ideas = ideas.filter(i=>searchText([i.title,i.creator,i.category,i.why,i.place,i.moment,i.link].join(" ")).includes(searchText(term)));
+    if(cat) ideas = ideas.filter(i=>cat === "culture" ? CULTURE_CATEGORIES.has(i.category) || !i.category : i.category===cat);
     if(status) ideas = ideas.filter(i=>i.status===status);
+    $("#ideasHeading").textContent = cat === "culture" ? "Livres, cinéma & culture" : "Tout ce qui m’a donné envie.";
 
     const soon=ideas.filter(i=>i.status==="soon").sort((a,b)=>String(a.plannedAt||"9999").localeCompare(String(b.plannedAt||"9999")));
     const horizon=ideas.filter(i=>i.status==="horizon").sort((a,b)=>Number(b.createdAt||0)-Number(a.createdAt||0));
@@ -1408,6 +1449,7 @@
         <div>
           <span class="pill">${esc(i.feeling || "Vécu")}</span>
           <h4>${esc(i.title)}</h4>
+          ${creatorLine(i)}
           <p>${esc(i.memory || "Un nouvel horizon est devenu un souvenir.")}</p>
           <div class="memory-meta">${i.livedDate?`<span>${esc(prettyShortDate(i.livedDate))}</span>`:""}${i.memoryWith?`<span>· ${esc(i.memoryWith)}</span>`:""}</div>
         </div>
@@ -1429,7 +1471,7 @@
     detail.innerHTML = `
       <div class="sheet-handle"></div>
       <div class="sheet-head">
-        <div><div class="eyebrow">${esc(idea.category)}</div><h2>${esc(idea.title)}</h2></div>
+        <div><div class="eyebrow">${esc(idea.category || "Autre")}</div><h2>${esc(idea.title)}</h2>${creatorLine(idea)}</div>
         <button class="close" data-close="detailModal">×</button>
       </div>
       <div class="detail-image" style="--detail-image:url('${esc(visualForIdea(idea,idea.status==="lived").url)}');--detail-position:${esc(visualForIdea(idea,idea.status==="lived").position)}"><span class="pill">${esc(idea.status==="lived"?"Vécu":idea.status==="soon"?"Bientôt":"À l’horizon")}</span></div>
@@ -1441,7 +1483,7 @@
           <button class="btn btn-outline" data-action="plan" data-id="${esc(idea.id)}">${idea.plannedAt?"Replanifier":"Planifier"}</button>
           <button class="btn btn-outline" data-action="edit" data-id="${esc(idea.id)}">Modifier</button>
           <button class="btn btn-outline" data-action="chat" data-id="${esc(idea.id)}">Demander à Chat</button>
-        ` : `<button class="btn btn-outline" data-action="chat" data-id="${esc(idea.id)}">En reparler avec Chat</button>`}
+        ` : `<button class="btn btn-outline" data-action="edit" data-id="${esc(idea.id)}">Modifier</button><button class="btn btn-outline" data-action="chat" data-id="${esc(idea.id)}">En reparler avec Chat</button>`}
         <button class="btn btn-outline" data-action="search" data-id="${esc(idea.id)}">Rechercher maintenant</button>
         <button class="btn btn-outline" data-action="share" data-id="${esc(idea.id)}">Partager</button>
         ${idea.place ? `<button class="btn btn-outline" data-action="map" data-id="${esc(idea.id)}">Voir sur la carte</button>` : ""}
@@ -1861,7 +1903,8 @@
     updatePhotoPreview("ideaPhotoPreview","removeIdeaPhotoBtn",pendingIdeaImage);
     if(idea){
       $("#ideaTitle").value = idea.title || "";
-      $("#ideaCategory").value = idea.category || "Autre";
+      $("#ideaCategory").value = idea.category ?? "Autre";
+      $("#ideaCreator").value = idea.creator || "";
       $("#ideaDuration").value = idea.duration || "";
       $("#ideaWhy").value = idea.why || "";
       $("#ideaPlace").value = idea.place || "";
@@ -1869,6 +1912,7 @@
       $("#ideaMoment").value = idea.moment || "";
       $("#ideaLink").value = idea.link || "";
     }
+    updateCreatorField();
     openModal("addModal");
     setTimeout(()=>$("#ideaTitle").focus(),180);
   }
@@ -1879,7 +1923,7 @@
     save({markChange:false});
     const payload = {
       app: "Clair Horizon",
-      version: "1.8",
+      version: "1.9.1",
       exportedAt: state.prefs.lastBackupAt,
       ideas: state.ideas,
       prefs: state.prefs
@@ -2041,6 +2085,14 @@
     showDetail(active[Math.floor(Math.random()*active.length)].id);
   });
   $("#findBtn").addEventListener("click",()=>navigate("ideasPage"));
+  $("#cultureBtn").addEventListener("click",()=>{
+    $("#searchInput").value="";
+    $("#categoryFilter").value="culture";
+    $("#statusFilter").value="";
+    navigate("ideasPage");
+    renderIdeas();
+  });
+  $("#ideaCategory").addEventListener("change",updateCreatorField);
   $("#afterReviewLivedBtn").addEventListener("click",()=>{
     const idea=state.ideas.find(i=>i.id===$("#afterReviewPanel").dataset.ideaId);
     if(idea) openMemoryForIdea(idea,true);
@@ -2063,6 +2115,7 @@
     const values={
       title,
       category:$("#ideaCategory").value,
+      creator:$("#ideaCreator").value.trim(),
       duration:$("#ideaDuration").value,
       why:$("#ideaWhy").value.trim(),
       place:$("#ideaPlace").value.trim(),

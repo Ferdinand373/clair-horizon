@@ -1,2 +1,3 @@
-Clair Horizon V1.9 — Liaison fiable avec Clair Matin
-17 juillet 2026
+Clair Horizon V1.9.1 — Livres, cinéma & culture
+6 octobre 2026
+Base : V1.9, dépôt Ferdinand373/clair-horizon, commit 5e1d2a3ffd8e67e1cd8e22e18db6d57451649fba.

@@ -13,6 +13,8 @@ const files = [
   'scripts/build.js',
   'scripts/lint.js',
   'tests/horizon-projects.test.js',
+  'tests/culture-state.test.js',
+  'scripts/verify-culture.cjs',
 ];
 
 for (const relativePath of files) {
@@ -23,5 +25,9 @@ for (const relativePath of files) {
   const source = fs.readFileSync(absolutePath, 'utf8');
   assert.equal(/[ \t]+$/m.test(source), false, `${relativePath} contient des espaces de fin de ligne`);
 }
+
+const { Script } = require('node:vm');
+const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
+for (const match of html.matchAll(/<script>([\s\S]*?)<\/script>/g)) new Script(match[1]);
 
 console.log(`${files.length} fichiers JavaScript vérifiés.`);

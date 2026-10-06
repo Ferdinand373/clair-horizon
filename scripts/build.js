@@ -30,7 +30,7 @@ assert.match(index, /const STORAGE_KEY = "clair_horizon_v1_8";/);
 assert.match(index, /https:\/\/calendar\.google\.com\/calendar\/render/);
 
 const worker = read('sw.js');
-assert.match(worker, /clair-horizon-v1-9-projects-1-0/);
+assert.match(worker, /clair-horizon-v1-9-1-culture/);
 assert.match(worker, /"\.\/horizon-projects\.js"/);
 assert.match(worker, /"\.\/clair-sync\.js"/);
 assert.match(worker, /src="\.\/horizon-projects\.js"/);

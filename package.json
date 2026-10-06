@@ -1,9 +1,10 @@
 {
   "name": "clair-horizon",
-  "version": "1.9.0",
+  "version": "1.9.1",
   "private": true,
   "scripts": {
     "test": "node --test",
+    "test:ui": "node scripts/verify-culture.cjs",
     "lint": "node scripts/lint.js",
     "build": "node scripts/build.js"
   }
